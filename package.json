@@ -161,10 +161,10 @@
     ]
   },
   "devDependencies": {
-    "@electron/asar": "4.3.1",
-    "electron": "44.9.1",
-    "electron-builder": "26.15.3",
-    "fake-indexeddb": "6.2.5"
+    "@electron/asar": "4.3.4",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "fake-indexeddb": "6.2.9"
   },
   "dependencies": {
     "electron-updater": "6.8.11"
