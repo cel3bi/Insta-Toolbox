@@ -144,7 +144,7 @@ test('errors are logged without local paths and leave a way to update by hand', 
   assert.match(logged[1], /^Insta Toolbox update error: failed at <path>$/);
   for (const line of logged) assert.doesNotMatch(line, /\n|someone/);
 
-  assert.equal(scrubPaths('see https://github.com/slaveofsolace/Insta-Toolbox/releases/latest'), 'see https://github.com/slaveofsolace/Insta-Toolbox/releases/latest');
+  assert.equal(scrubPaths('see https://github.com/cel3bi/Insta-Toolbox/releases/latest'), 'see https://github.com/cel3bi/Insta-Toolbox/releases/latest');
   assert.equal(scrubPaths(`open ${['', '', 'server', 'share', 'file'].join('\\')} now`), 'open <path> now');
   assert.equal(scrubPaths('version 5.0.1 of 5.0.0'), 'version 5.0.1 of 5.0.0');
 });

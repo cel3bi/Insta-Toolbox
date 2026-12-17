@@ -2,13 +2,13 @@
 
 ## Choose a version
 
-The current version is **5.0.1**. The install steps below use the release channel, which always serves the latest published release.
+The current version is **5.0.2**. The install steps below use the release channel, which always serves the latest published release.
 
-See [5.0.1 changes, checksums and validation](DEVELOPMENT_RELEASE.md). If Insta Toolbox is already installed, Tampermonkey offers **Update** instead of **Install**. Reload Instagram afterward.
+See [5.0.2 changes, checksums and validation](DEVELOPMENT_RELEASE.md). If Insta Toolbox is already installed, Tampermonkey offers **Update** instead of **Install**. Reload Instagram afterward.
 
 **The userscript and the desktop app are the active update channels.** The web/PWA package and the old Chrome extension are **On hold after 4.3.1**. Existing downloads and local data remain available.
 
-The Tampermonkey link always installs the latest published release. The app downloads come from the [latest release](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest), and the app updates itself from there. Web and extension package links stay pinned to 4.3.1.
+The Tampermonkey link always installs the latest published release. The app downloads come from the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest), and the app updates itself from there. Web and extension package links stay pinned to 4.3.1.
 
 Tampermonkey is the quickest way to put the toolbox on Instagram. The app runs Watch and Live Like Me around the clock. The app and the 4.3.1 web build also provide the larger local workspace for imports, comparisons, reviewed plans, ledgers, and exports.
 
@@ -25,7 +25,7 @@ Tampermonkey is the quickest way to put the toolbox on Instagram. The app runs W
 
    ![Tampermonkey details page showing the Allow User Scripts switch](media/install/01-allow-user-scripts.png)
 
-3. Open **[Install Insta Toolbox](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js)**, then click the **Install** button on the left below the script details.
+3. Open **[Install Insta Toolbox](https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js)**, then click the **Install** button on the left below the script details.
 
    ![Tampermonkey showing the Insta Toolbox userscript and its Install button](media/install/02-install-userscript.png)
 
@@ -35,7 +35,7 @@ Tampermonkey is the quickest way to put the toolbox on Instagram. The app runs W
 
 **You're done — enjoy! :)**
 
-Need help or found a bug? [Submit a ticket](https://slaveofsolace.com/work/contact/) or [open an issue](https://github.com/slaveofsolace/Insta-Toolbox/issues).
+Need help or found a bug? [Submit a ticket](https://slaveofsolace.com/work/contact/) or [open an issue](https://github.com/cel3bi/Insta-Toolbox/issues).
 
 Like my work?
 
@@ -63,7 +63,7 @@ Open the Tampermonkey dashboard, locate **Insta Toolbox**, and choose **Delete**
 
 [Watch](WATCH.md) and the app version of Live Like Me run in the Insta Toolbox app, in the tray, around the clock.
 
-1. Download it: **[Windows](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v5.0.1/Insta-Toolbox-Setup-5.0.1.exe)** or **[macOS](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v5.0.1/Insta-Toolbox-5.0.1-universal.dmg)**. Every file is on the [latest release](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest).
+1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-Setup-5.0.2.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-5.0.2-universal.dmg)**. Every file is on the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest).
 2. Open it:
    - **Windows:** the installer is not code-signed. If Windows shows **Windows protected your PC**, choose **More info**, then **Run anyway**. It installs and opens by itself.
    - **macOS:** drag Insta Toolbox to Applications, then control-click it and choose **Open** the first time.
@@ -83,27 +83,27 @@ The universal macOS package targets Intel and Apple Silicon. It is ad-hoc signed
 
 To remove it, open `chrome://extensions`, select **Remove**, and delete the extracted folder if you no longer need it. Removing the extension deletes its stored Watch data. Export it first from Watch settings if you want to keep it.
 
-The older [4.3.1 extension ZIP](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Extension-4.3.1.zip) is still attached to its own release for anyone who needs it.
+The older [4.3.1 extension ZIP](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Extension-4.3.1.zip) is still attached to its own release for anyone who needs it.
 
 ## Older 4.3.1 desktop builds
 
 The 4.3.1 desktop builds stay attached to their release. They do not update themselves; the [Insta Toolbox app](#insta-toolbox-app) replaces them. If you installed 4.3.1 for all users of the computer, uninstall it from **Settings > Apps > Installed apps** first, so only one copy remains.
 
-- Windows: [installer](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Setup-4.3.1.exe)
-- macOS: [DMG](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-4.3.1-universal.dmg) and [portable ZIP](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-4.3.1-universal.zip)
-- [Checksums](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/SHA256SUMS.txt)
+- Windows: [installer](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Setup-4.3.1.exe)
+- macOS: [DMG](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-4.3.1-universal.dmg) and [portable ZIP](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-4.3.1-universal.zip)
+- [Checksums](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/SHA256SUMS.txt)
 
 ## Web app and PWA
 
 The web package is **On hold after 4.3.1**. Open the hosted workspace at:
 
-**[slaveofsolace.github.io/Insta-Toolbox](https://slaveofsolace.github.io/Insta-Toolbox/)**
+**[cel3bi.github.io/Insta-Toolbox](https://cel3bi.github.io/Insta-Toolbox/)**
 
 Use the browser's **Install app** command for a standalone PWA window. Browser wording varies.
 
 To self-host it:
 
-1. [Download the web package](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/insta-toolbox-web-4.3.1.zip).
+1. [Download the web package](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/insta-toolbox-web-4.3.1.zip).
 2. Verify its checksum.
 3. Extract the ZIP.
 4. Serve the extracted `insta-toolbox-web` directory over HTTPS or a loopback HTTP origin.
@@ -114,19 +114,19 @@ To remove an installed PWA, use the browser's app menu. Clear that site's storag
 
 ## Verify release checksums
 
-Download `SHA256SUMS.txt` from the same release as the package: the [latest release](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest) for the app, or [4.3.1](https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/SHA256SUMS.txt) for the held packages.
+Download `SHA256SUMS.txt` from the same release as the package: the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) for the app, or [4.3.1](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/SHA256SUMS.txt) for the held packages.
 
 ### Windows PowerShell
 
 ```powershell
-Get-FileHash .\Insta-Toolbox-Setup-5.0.1.exe -Algorithm SHA256
+Get-FileHash .\Insta-Toolbox-Setup-5.0.2.exe -Algorithm SHA256
 Get-FileHash .\Insta-Toolbox-Extension-4.3.1.zip -Algorithm SHA256
 ```
 
 ### macOS or Linux
 
 ```sh
-shasum -a 256 Insta-Toolbox-5.0.1-universal.dmg
+shasum -a 256 Insta-Toolbox-5.0.2-universal.dmg
 shasum -a 256 insta-toolbox-web-4.3.1.zip
 ```
 
@@ -137,7 +137,7 @@ The printed hash must match the corresponding line in `SHA256SUMS.txt`. A mismat
 Install Git and Node.js 24, then run:
 
 ```sh
-git clone https://github.com/slaveofsolace/Insta-Toolbox.git
+git clone https://github.com/cel3bi/Insta-Toolbox.git
 cd Insta-Toolbox
 corepack enable
 pnpm install --frozen-lockfile
@@ -176,6 +176,8 @@ Read the reason shown in the active tool. Challenge, rate-limit, wrong-thread, c
 
 ## Acceptance and support
 
+Version 5.0.2 settles Watch's maybes in the same check, shows deactivated accounts as such, and opens the app from its notifications.
+
 Version 5.0.1 keeps Watch's hourly request limit across restarts.
 
 Version 5.0.0 replaces Friend Watch with [Watch](WATCH.md), which runs in the
@@ -205,6 +207,8 @@ private history storage. The 500-entry display/export limit is not a global
 physical-storage cap. Identity, author and stable installation URLs remain
 unchanged.
 
+- [5.0.2 acceptance](acceptance/5.0.2.md)
+- [5.0.2 compatibility](compatibility/5.0.2.md)
 - [5.0.1 acceptance](acceptance/5.0.1.md)
 - [5.0.1 compatibility](compatibility/5.0.1.md)
 - [5.0.0 acceptance](acceptance/5.0.0.md)
@@ -225,4 +229,4 @@ unchanged.
 - [4.3.1 compatibility](compatibility/4.3.1.md)
 - [Operator acceptance guide](OPERATOR_ACCEPTANCE.md)
 - [Security policy](../SECURITY.md)
-- [Open an issue](https://github.com/slaveofsolace/Insta-Toolbox/issues)
+- [Open an issue](https://github.com/cel3bi/Insta-Toolbox/issues)

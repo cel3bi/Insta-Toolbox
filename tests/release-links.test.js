@@ -29,7 +29,7 @@ test('installation keeps the userscript and the app current and held packages pi
     assert.ok(text.includes('releases/latest/download/insta-toolbox.user.js'));
     assert.ok(text.includes('The userscript and the desktop app are the active update channels'), `${path}: active channels`);
     assert.ok(!text.includes('Tampermonkey is the active update channel'), `${path}: old single-channel wording`);
-    assert.ok(text.includes('](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest)'), `${path}: app latest release link`);
+    assert.ok(text.includes('](https://github.com/cel3bi/Insta-Toolbox/releases/latest)'), `${path}: app latest release link`);
     assert.ok(text.includes(`Insta-Toolbox-Setup-${metadata.version}.exe`), `${path}: current Windows app checksum example`);
     for (const name of [`Insta-Toolbox-Setup-${metadata.version}.exe`, `Insta-Toolbox-${metadata.version}-universal.dmg`]) {
       assert.ok(text.includes(`releases/download/v${metadata.version}/${name}`), `${path}: direct download of ${name}`);
@@ -45,10 +45,10 @@ test('installation keeps the userscript and the app current and held packages pi
 
 test('the README table lists the app as active and the held packages at 4.3.1', async () => {
   const readme = await read('README.md');
-  const latest = escape('https://github.com/slaveofsolace/Insta-Toolbox/releases/latest');
-  const held = escape('https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v4.3.1/');
+  const latest = escape('https://github.com/cel3bi/Insta-Toolbox/releases/latest');
+  const held = escape('https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/');
   assert.match(readme, new RegExp(`^\\| Tampermonkey \\| Active \\| \\[Install userscript\\]\\(${latest}/download/insta-toolbox\\.user\\.js\\) \\|$`, 'm'));
-  const current = escape(`https://github.com/slaveofsolace/Insta-Toolbox/releases/download/v${metadata.version}/`);
+  const current = escape(`https://github.com/cel3bi/Insta-Toolbox/releases/download/v${metadata.version}/`);
   assert.match(readme, new RegExp(`^\\| Windows desktop app \\| Active from 5\\.0 \\| \\[[^\\]]+\\]\\(${current}Insta-Toolbox-Setup-${escape(metadata.version)}\\.exe\\) \\|$`, 'm'));
   assert.match(readme, new RegExp(`^\\| macOS desktop app \\| Active from 5\\.0 \\| \\[[^\\]]+\\]\\(${current}Insta-Toolbox-${escape(metadata.version)}-universal\\.dmg\\) \\|$`, 'm'));
   assert.match(readme, new RegExp(`^\\| Web/PWA \\| On hold after 4\\.3\\.1 \\| \\[[^\\]]+\\]\\(${held}insta-toolbox-web-4\\.3\\.1\\.zip\\) \\|$`, 'm'));

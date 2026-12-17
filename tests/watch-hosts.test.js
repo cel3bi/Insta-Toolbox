@@ -125,6 +125,10 @@ test('changes raise a notification and the badge', async () => {
   assert.equal(calls.notifications.length, 1);
   assert.equal(calls.notifications[0].options.message, '@u4 followed you');
   assert.equal(calls.badge.at(-1), '1');
+  assert.equal(await host.commands.testNotification(), true);
+  assert.deepEqual(calls.notifications.at(-1), { id: 'watch-test', options: {
+    type: 'basic', iconUrl: 'icons/icon-128.png', title: 'Insta Toolbox Watch', message: 'Test notification. Click it to open your feed.', priority: 0,
+  } });
 });
 
 test('the extension manifest and sources pass the build checks', async () => {

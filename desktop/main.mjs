@@ -17,6 +17,7 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 
+import { OPEN_SCHEME, sectionFromArgv, sectionFromOpenUrl } from './notifications.mjs';
 import { loadWithRecovery, withTimeout } from './startup-recovery.mjs';
 
 const SCHEME = 'insta-toolbox';
@@ -81,6 +82,12 @@ const appDataRoot = resolveAppDataRoot();
 const userDataRoot = path.join(appDataRoot, PRODUCT_DATA_DIRECTORY);
 const backupRoot = path.join(appDataRoot, BACKUP_DIRECTORY);
 app.setPath('userData', userDataRoot);
+
+// Windows: Chromium's window-occlusion tracking left a maximized Watch window
+// marked hidden after it came back from the tray (live 2026-12-17: the page
+// stopped drawing, so the window looked frozen while clicks still landed).
+// The app is a few small windows, so they simply draw whenever shown.
+if (process.platform === 'win32') app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
 if (!hasSingleInstanceLock) app.quit();
@@ -433,10 +440,27 @@ async function runDesktopSmokeTest(window) {
   }
 }
 
+// A notification's open address (notifications.mjs): Watch on its section.
+function openFromNotification(section) {
+  if (section && watchDesktop?.ready) return watchDesktop.openSection(section);
+  return showHomeWindow();
+}
+
 if (hasSingleInstanceLock) {
-  app.on('second-instance', () => {
+  // Windows hands a clicked notification's address to the running app as a
+  // second launch; a plain second launch just shows the app.
+  app.on('second-instance', (_event, argv) => {
     if (DESKTOP_SMOKE_TEST || !app.isReady()) return;
-    showHomeWindow();
+    openFromNotification(sectionFromArgv(argv));
+  });
+  // macOS delivers the same address through open-url.
+  let pendingSection = null;
+  app.on('open-url', (event, url) => {
+    if (!String(url).startsWith(`${OPEN_SCHEME}:`)) return;
+    event.preventDefault();
+    const section = sectionFromOpenUrl(url);
+    if (app.isReady() && watchDesktop) openFromNotification(section);
+    else pendingSection = section;
   });
 
   void app.whenReady().then(async () => {
@@ -455,8 +479,11 @@ if (hasSingleInstanceLock) {
       return;
     }
     await installWatchDesktopSafely();
-    // Started at sign-in after setup: stay in the tray.
-    if (!watchDesktop?.startHidden) showHomeWindow();
+    // Started by a clicked notification: open its section. Started at sign-in
+    // after setup: stay in the tray.
+    const startSection = pendingSection || sectionFromArgv(process.argv);
+    if (startSection) openFromNotification(startSection);
+    else if (!watchDesktop?.startHidden) showHomeWindow();
     app.on('activate', () => {
       showHomeWindow();
     });

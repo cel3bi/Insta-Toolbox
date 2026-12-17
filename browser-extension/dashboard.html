@@ -71,6 +71,10 @@
         <button type="button" class="btn" id="mark-seen">Mark all seen</button>
       </div>
       <div class="filters" id="feed-filters" role="group" aria-label="Show changes"></div>
+      <div class="field feed-search">
+        <label class="field-label visually-hidden" for="feed-search">Search changes</label>
+        <input type="search" class="input" id="feed-search" placeholder="Search by username or words" autocomplete="off" spellcheck="false">
+      </div>
       <div class="feed" id="feed-list"></div>
       <p class="note" id="feed-older" hidden></p>
     </section>
@@ -84,6 +88,18 @@
         <h3 id="people-add-title">Add someone</h3>
         <div id="people-limit"></div>
         <div id="people-picker"></div>
+      </section>
+      <section class="block" id="follow-back-block" aria-labelledby="follow-back-title" hidden>
+        <h3 id="follow-back-title">Follow-back</h3>
+        <p class="muted" id="follow-back-note"></p>
+        <details class="fold" id="follow-back-not">
+          <summary class="fold-summary"><span class="fold-title">Don't follow you back</span> <span class="chip" id="follow-back-not-count"></span></summary>
+          <ul class="plain-list fold-list" id="follow-back-not-list"></ul>
+        </details>
+        <details class="fold" id="follow-back-you">
+          <summary class="fold-summary"><span class="fold-title">You don't follow back</span> <span class="chip" id="follow-back-you-count"></span></summary>
+          <ul class="plain-list fold-list" id="follow-back-you-list"></ul>
+        </details>
       </section>
       <section class="block" id="unavailable-block" aria-labelledby="unavailable-title" hidden>
         <h3 id="unavailable-title">Unavailable accounts</h3>

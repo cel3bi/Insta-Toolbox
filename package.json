@@ -1,6 +1,6 @@
 {
   "name": "insta-toolbox",
-  "version": "5.0.1",
+  "version": "5.0.2",
   "private": true,
   "type": "module",
   "main": "desktop/main.mjs",
@@ -8,12 +8,12 @@
   "author": "slaveofsolace (https://github.com/slaveofsolace)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/slaveofsolace/Insta-Toolbox.git"
+    "url": "https://github.com/cel3bi/Insta-Toolbox.git"
   },
   "bugs": {
-    "url": "https://github.com/slaveofsolace/Insta-Toolbox/issues"
+    "url": "https://github.com/cel3bi/Insta-Toolbox/issues"
   },
-  "homepage": "https://slaveofsolace.github.io/Insta-Toolbox/",
+  "homepage": "https://cel3bi.github.io/Insta-Toolbox/",
   "keywords": [
     "instagram",
     "tampermonkey",
@@ -75,7 +75,7 @@
     "files": [
       "desktop/**/*",
       "extension/watch/**/*",
-    "extension/live/**/*",
+      "extension/live/**/*",
       "browser-extension/dashboard.html",
       "browser-extension/dashboard.css",
       "browser-extension/dashboard.js",
@@ -98,7 +98,7 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "slaveofsolace",
+        "owner": "cel3bi",
         "repo": "Insta-Toolbox",
         "releaseType": "release"
       }
@@ -150,7 +150,15 @@
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "protocols": [
+      {
+        "name": "Insta Toolbox notifications",
+        "schemes": [
+          "insta-toolbox-open"
+        ]
+      }
+    ]
   },
   "devDependencies": {
     "@electron/asar": "4.3.1",

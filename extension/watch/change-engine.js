@@ -259,10 +259,18 @@ export function describeEvent(event) {
       if (event.list === 'followers') return owner ? `${who} followed you` : `${who} followed ${friend}`;
       return owner ? `You followed ${who}` : `${friend} followed ${who}`;
     }
+    // An account whose profile is gone did not unfollow anyone: it was
+    // deactivated or deleted. Instagram shows the same page when it blocked
+    // you, which matters on your own lists; on a friend's list it is rare.
+    if (event.classification === 'unavailable') {
+      const where = event.list === 'followers' ? 'followers' : 'following';
+      return owner
+        ? `${maybe}${who} deactivated or deleted their account, or blocked you (gone from your ${where})`
+        : `${maybe}${who} deactivated or deleted their account (gone from ${friend}'s ${where})`;
+    }
     let text;
     if (event.list === 'followers') text = owner ? `${who} unfollowed you` : `${who} unfollowed ${friend}`;
     else text = owner ? `You no longer follow ${who}` : `${friend} unfollowed ${who}`;
-    if (event.classification === 'unavailable') text += ' (account unavailable: deactivated, deleted or blocked you)';
     if (event.classification === 'removed-or-unfollowed') text += ' (they removed you, or you unfollowed on another device)';
     return `${maybe}${text}`;
   }

@@ -1,6 +1,6 @@
 # Presence engineering notes
 
-Continue the work in `slaveofsolace/Insta-Toolbox` on `feat/live-like-me-scaffold`.
+Continue the work in `cel3bi/Insta-Toolbox` on `feat/live-like-me-scaffold`.
 
 Current integration status is recorded in [Production integration](PRODUCTION_INTEGRATION.md).
 The userscript now ships a compact Presence session and serial inbox cleanup.

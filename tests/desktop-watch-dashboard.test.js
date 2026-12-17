@@ -164,6 +164,11 @@ test('commands reach the service and the app, with the extension\'s data command
   await dashboard.run('testSound');
   await dashboard.run('openInstagram');
   assert.deepEqual(calls.splice(0), ['beep', 'instagram']);
+  await assert.rejects(() => dashboard.run('testNotification'), /Notifications are not available/);
+  const notified = [];
+  const withNotes = createDashboardCommands({ service, notify: (message) => { notified.push(message); return true; } });
+  assert.equal(await withNotes.run('testNotification'), true);
+  assert.deepEqual(notified, [{ title: 'Insta Toolbox Watch', body: 'Test notification. Click it to open your feed.' }]);
   assert.deepEqual(await dashboard.run('keptMedia', { messageId: 'm1' }), { at: 1, type: 'image/jpeg', dataUrl: 'data:image/jpeg;base64,AA==' });
   assert.equal(await dashboard.run('keptMedia', { messageId: 'other' }), null);
   assert.equal((await dashboard.run('checkForUpdate')).latest, '5.0.1');
@@ -324,12 +329,12 @@ test('the Watch window is the local dashboard, isolated, with a preload and no n
     assert.equal(event.prevented, true, name);
   }
   assert.deepEqual(window.openHandler({ url: 'https://www.instagram.com/sam/' }), { action: 'deny' });
-  assert.deepEqual(window.openHandler({ url: 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest' }), { action: 'deny' });
+  assert.deepEqual(window.openHandler({ url: 'https://github.com/cel3bi/Insta-Toolbox/releases/latest' }), { action: 'deny' });
   assert.deepEqual(window.openHandler({ url: 'https://example.com/' }), { action: 'deny' });
   assert.deepEqual(window.openHandler({ url: 'http://github.com/x' }), { action: 'deny' });
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(inInstagram, ['https://www.instagram.com/sam/']);
-  assert.deepEqual(fake.opened, ['https://github.com/slaveofsolace/Insta-Toolbox/releases/latest']);
+  assert.deepEqual(fake.opened, ['https://github.com/cel3bi/Insta-Toolbox/releases/latest']);
   assert.deepEqual(watchLinkTarget('javascript:alert(1)'), { kind: 'deny' });
 
   const close = cancellable();
@@ -392,7 +397,10 @@ test('the app opens on Watch in production, and smoke tests stay on the classic 
   assert.match(main, /if \(!watchDesktop\?\.startHidden\) showHomeWindow\(\);/);
   assert.match(main, /if \(watchDesktop\?\.ready\) return watchDesktop\.openWatchWindow\(\);\n {2}return showProductionWindow\(\);/,
     'the classic workspace is the fallback when Watch cannot start');
-  assert.match(main, /app\.on\('second-instance', \(\) => \{\n {4}if \(DESKTOP_SMOKE_TEST \|\| !app\.isReady\(\)\) return;\n {4}showHomeWindow\(\);/);
+  // A second launch shows the app; one carrying a notification's address
+  // opens that Watch section (desktop-notifications.test.js).
+  assert.match(main, /app\.on\('second-instance', \(_event, argv\) => \{\n {4}if \(DESKTOP_SMOKE_TEST \|\| !app\.isReady\(\)\) return;\n {4}openFromNotification\(sectionFromArgv\(argv\)\);/);
+  assert.match(main, /if \(section && watchDesktop\?\.ready\) return watchDesktop\.openSection\(section\);\n {2}return showHomeWindow\(\);/);
   assert.match(main, /openMainWindow: showProductionWindow/, 'the classic workspace stays reachable from the tray and menu');
   // The protocol's confinement already serves the dashboard from the app folder.
   const root = path.resolve('app-root');

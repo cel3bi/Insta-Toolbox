@@ -38,7 +38,7 @@ test('package and download docs keep the 4.3.1 downloads, the app release and th
     assert.match(document, new RegExp(`Insta-Toolbox-Extension-${escapedVersion}\\.zip`));
     // From 5.0.0 the desktop app is an active channel: its files come from
     // the latest release, with checksums from that release.
-    assert.match(document, /\]\(https:\/\/github\.com\/slaveofsolace\/Insta-Toolbox\/releases\/latest\)/);
+    assert.match(document, /\]\(https:\/\/github\.com\/cel3bi\/Insta-Toolbox\/releases\/latest\)/);
     assert.match(document, /The userscript and the desktop app are the active update channels/);
     assert.match(document, new RegExp(`Insta-Toolbox-Setup-${version.replaceAll('.', '\\.')}\\.exe`));
     assert.match(document, /chrome:\/\/extensions\/\?id=dhdgffkkebhmkfjojejmpbldmpobfkfo/);
@@ -49,7 +49,7 @@ test('package and download docs keep the 4.3.1 downloads, the app release and th
     assert.match(document, /02-install-userscript\.png/);
     assert.match(document, /03-open-toolbox\.png/);
     assert.match(document, /https:\/\/slaveofsolace\.com\/work\/contact\//);
-    assert.match(document, /https:\/\/github\.com\/slaveofsolace\/Insta-Toolbox\/issues/);
+    assert.match(document, /https:\/\/github\.com\/cel3bi\/Insta-Toolbox\/issues/);
     assert.match(document, /https:\/\/www\.buymeacoffee\.com\/slaveofsolace/);
     assert.doesNotMatch(document, /media\/install\/[^)]+\.svg/);
   }

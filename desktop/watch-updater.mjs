@@ -16,7 +16,7 @@
 
 export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60_000;
 export const FIRST_CHECK_DELAY_MS = 15_000;
-export const RELEASES_PAGE = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest';
+export const RELEASES_PAGE = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest';
 const VERSION = /^\d+\.\d+\.\d+$/;
 
 export function cleanVersion(value) {

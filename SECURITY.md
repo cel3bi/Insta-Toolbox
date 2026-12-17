@@ -6,7 +6,7 @@ Security fixes are applied to the latest `main` branch and the most recent publi
 
 ## Reporting
 
-Report suspected vulnerabilities through [GitHub private vulnerability reporting](https://github.com/slaveofsolace/Insta-Toolbox/security/advisories/new). Do not include Instagram credentials, browser-session values, exported message content, or another person's private data.
+Report suspected vulnerabilities through [GitHub private vulnerability reporting](https://github.com/cel3bi/Insta-Toolbox/security/advisories/new). Do not include Instagram credentials, browser-session values, exported message content, or another person's private data.
 
 Include:
 

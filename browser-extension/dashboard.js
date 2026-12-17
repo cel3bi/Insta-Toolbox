@@ -28,6 +28,7 @@ const state = {
   snapshot: null,
   section: null,
   filter: 'all',
+  feedQuery: '',
   keptQuery: '',
   showRequests: false,
   confirmRemove: null,
@@ -337,6 +338,16 @@ function alertControls(ctx) {
       test.addEventListener('click', async () => {
         const answer = await send('testSound');
         if (!answer.ok) announce(answer.error);
+      });
+      field.append(el('div', { class: 'field-extra' }, test));
+    }
+    if (option.key === 'notification') {
+      const test = el('button', { type: 'button', class: 'btn btn-quiet' }, 'Send a test notification');
+      test.addEventListener('click', async () => {
+        test.disabled = true;
+        const answer = await send('testNotification');
+        test.disabled = false;
+        announce(answer.ok ? M.TEXT.testNotificationSent : answer.error);
       });
       field.append(el('div', { class: 'field-extra' }, test));
     }
@@ -692,6 +703,11 @@ for (const filter of M.FEED_FILTERS) {
   }, filter.label));
 }
 
+byId('feed-search').addEventListener('input', (event) => {
+  state.feedQuery = event.currentTarget.value;
+  render();
+});
+
 markSeenButton.addEventListener('click', async () => {
   markSeenButton.disabled = true;
   const answer = await send('markSeen', {});
@@ -707,6 +723,7 @@ const ICON_PATHS = {
   removed: ['M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6', 'M16 11h6'],
   maybe: ['M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6', 'M16.5 9.5a2.5 2.5 0 1 1 3.2 2.4c-.5.2-.7.6-.7 1.1v.5', 'M19 16.5v.01'],
   back: ['M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6', 'M16 11.5l2 2 4-4'],
+  gone: ['M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z', 'M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6', 'M16.5 8.5l5 5', 'M21.5 8.5l-5 5'],
   renamed: ['M4 20h4L18.5 9.5a2.8 2.8 0 0 0-4-4L4 16v4Z', 'M13.5 6.5l4 4'],
   unsent: ['M4 5.5h16v10.5H9.5L4 20V5.5Z', 'M3 3l18 18'],
   story: ['M12 4a8 8 0 1 1 0 16a8 8 0 1 1 0-16Z', 'M9 12h6'],
@@ -787,15 +804,16 @@ function keptMediaFigure(messageId) {
 
 function renderFeed(snap) {
   markSeenButton.disabled = !(Number(snap.meta.unseen) > 0);
-  const events = M.filterEvents(snap.events, state.filter);
+  const events = M.filterEvents(snap.events, state.filter, state.feedQuery);
   const older = byId('feed-older');
   older.hidden = !(snap.totalEvents > (snap.events || []).length);
   older.textContent = M.TEXT.feedOlder;
-  const signature = [state.filter, M.dayKey(Date.now()), events.map((event) => [event.id, event.status, event.seen, event.text])];
+  const signature = [state.filter, state.feedQuery, M.dayKey(Date.now()), events.map((event) => [event.id, event.status, event.seen, event.text])];
   if (!changed('feed', signature)) return;
   if (!events.length) {
     const anyEvents = M.feedEvents(snap.events).length > 0;
-    rebuild(feedList, [el('p', { class: 'empty' }, anyEvents ? M.TEXT.feedFilterEmpty : M.TEXT.feedEmpty)]);
+    const words = !anyEvents ? M.TEXT.feedEmpty : (state.feedQuery.trim() ? M.TEXT.feedNoMatch : M.TEXT.feedFilterEmpty);
+    rebuild(feedList, [el('p', { class: 'empty' }, words)]);
     return;
   }
   rebuild(feedList, M.groupByDay(events).map((group) => {
@@ -850,6 +868,7 @@ function renderPeople(snap) {
       ? people.map(personCard)
       : [el('li', { class: 'empty' }, M.TEXT.noPeople)]);
   }
+  renderFollowBack(snap);
   const rows = M.unavailableRows(snap.meta.unavailable);
   byId('unavailable-block').hidden = rows.length === 0;
   if (changed('unavailable', [Math.floor(Date.now() / 60_000), rows])) {
@@ -857,6 +876,25 @@ function renderPeople(snap) {
       row.username ? profileLink(row.username, `gone:${row.id}`) : el('span', {}, 'An account'),
       el('span', { class: 'muted small' }, row.text))));
   }
+}
+
+// The two follow-back lists. The <details> stay put so an open one stays
+// open; only their rows and counts are redrawn.
+function renderFollowBack(snap) {
+  const result = M.followBack(snap.people, snap.directory);
+  byId('follow-back-block').hidden = !result;
+  if (!result) return;
+  const ids = (rows) => rows.map((entry) => entry.id).join(',');
+  if (!changed('followBack', [result.mutual, result.hiddenText, ids(result.notFollowingBack), ids(result.notFollowedBack)])) return;
+  byId('follow-back-note').textContent = [M.TEXT.followBackNote, result.mutualText, result.hiddenText].filter(Boolean).join(' ');
+  const fill = (name, rows, empty) => {
+    byId(`follow-back-${name}-count`).textContent = rows.length.toLocaleString();
+    rebuild(byId(`follow-back-${name}-list`), rows.length
+      ? rows.map((entry) => el('li', { class: 'plain-row' }, profileLink(entry.username, `back-${name}:${entry.id}`)))
+      : [el('li', { class: 'muted small fold-empty' }, empty)]);
+  };
+  fill('not', result.notFollowingBack, 'Everyone you follow follows you back.');
+  fill('you', result.notFollowedBack, 'You follow everyone who follows you.');
 }
 
 // --- Kept ---

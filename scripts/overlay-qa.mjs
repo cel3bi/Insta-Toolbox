@@ -662,7 +662,7 @@ function assertScenario(metrics, scenario) {
     assert.ok(Math.abs(metrics.header.height - 52) <= 1, `${scenario.id}: compact header height changed (${metrics.header.height}px)`);
     assert.ok(metrics.footer.height >= 26 && metrics.footer.height <= 28, `${scenario.id}: credit line height changed (${metrics.footer.height}px)`);
     assert.deepEqual(metrics.credit, {
-      href: 'https://github.com/slaveofsolace',
+      href: 'https://github.com/cel3bi',
       rel: 'noopener noreferrer',
       target: '_blank',
       text: 'created by @slaveofsolace',

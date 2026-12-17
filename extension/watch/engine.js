@@ -15,7 +15,7 @@ import {
 } from './change-engine.js';
 import { GLOBAL_STOP_KINDS, WatchError, asWatchError, describeError } from './errors.js';
 import { LIST_TYPES, readList } from './list-reader.js';
-import { cleanId, cleanUsername, parseDirectThreads, parseProfileHtml, parseReelsTray } from './parsers.js';
+import { cleanId, cleanUsername, parseDirectThreads, parseFriendshipPage, parseProfileHtml, parseReelsTray } from './parsers.js';
 import { backoffAfterLimit, canAddFriend, nextJob, planJobs } from './scheduler.js';
 import { MAX_LOG, appendEvents, applyEventUpdates, unseenCount } from './store.js';
 
@@ -31,6 +31,8 @@ const PROFILE_FRESH_MS = 6 * 60 * 60_000;
 // Requests a friend's list read leaves in the hourly budget, for your own
 // lists, DMs and profile checks. It resumes from its checkpoint later.
 export const FRIEND_LIST_RESERVE = 60;
+// Missing accounts checked right away after one list read (2 requests each).
+export const PROBE_LIMIT = 10;
 const KEEP_MODES = new Set(['record', 'text', 'thumbnail', 'media']);
 const DM_SCOPES = new Set(['all', 'one-to-one', 'chosen']);
 
@@ -130,7 +132,9 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
       meta.unseen = unseenCount(events);
       const changed = [...result.events, ...result.updates.filter((update) => update.status === 'confirmed')
         .map((update) => events.items.find((item) => item.id === update.eventId)).filter(Boolean)];
-      return { newMaybes: result.events.filter((event) => event.status === 'maybe').length, changed };
+      const maybes = result.events.filter((event) => event.status === 'maybe')
+        .map((event) => ({ eventId: event.id, account: { ...event.account } }));
+      return { newMaybes: maybes.length, maybes, changed };
     });
   }
 
@@ -163,6 +167,84 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
     });
   }
 
+  // Is this exact account in the list? Instagram's own followers dialog has a
+  // search box; searching the username costs one request instead of a whole
+  // read, and the account is matched by ID, not by name.
+  async function listIncludes(subject, list, account, signal, reserve) {
+    const answer = await client.get(`/api/v1/friendships/${subject.id}/${list}/`, {
+      params: { count: 12, search_surface: 'follow_list_page', query: account.username, enable_groups: 'true' },
+      expect: 'json', label: `${subject.isOwner ? 'you' : `@${subject.username}`} ${list} search`, signal, reserve,
+    });
+    return parseFriendshipPage(answer.json).rows.some((row) => row.id === account.id);
+  }
+
+  // Someone missing from a whole read is checked at once instead of waiting
+  // for the next read (on long lists, hours). Live 2026-12-17: three
+  // "maybe unfollowed" rows on a 1,400-account list, two of them deactivated
+  // accounts. A missing profile means the account is gone (deactivated,
+  // deleted, or it blocked you); a profile that is still there is searched
+  // for in the list: found means the read missed it, not found confirms the
+  // unfollow. Up to PROBE_LIMIT per read; the rest wait for the next read.
+  async function settleMaybes(subject, list, maybes, signal) {
+    const reserve = subject.isOwner ? 0 : FRIEND_LIST_RESERVE;
+    const verdicts = [];
+    for (const pending of maybes.slice(0, PROBE_LIMIT)) {
+      try {
+        const profile = await fetchProfile(pending.account.username, signal, { reserve });
+        if (!profile.exists) {
+          verdicts.push({ ...pending, verdict: 'unavailable' });
+          continue;
+        }
+        await client.pause(signal);
+        const found = await listIncludes(subject, list, pending.account, signal, reserve);
+        verdicts.push({ ...pending, verdict: found ? 'present' : 'gone' });
+      } catch (error) {
+        const failed = asWatchError(error);
+        if (failed.kind === 'aborted' || GLOBAL_STOP_KINDS.has(failed.kind)) throw failed;
+        break;
+      }
+    }
+    if (!verdicts.length) return { settled: new Set(), confirmed: [] };
+    const at = now();
+    const key = `${subject.id}:${list}`;
+    return store.transact(['lists', 'events', 'meta'], ({ lists, events, meta }) => {
+      const state = lists[key];
+      const updates = [];
+      const confirmedIds = [];
+      const settled = new Set();
+      for (const verdict of verdicts) {
+        const id = verdict.account.id;
+        if (!state?.maybe?.[id] || state.maybe[id].eventId !== verdict.eventId) continue;
+        settled.add(verdict.eventId);
+        delete state.maybe[id];
+        if (verdict.verdict === 'present') {
+          updates.push({ eventId: verdict.eventId, status: 'dropped', at });
+          continue;
+        }
+        delete state.baseline.members[id];
+        const youUnfollowed = Boolean(meta.recentUnfollows?.[id]);
+        const classification = verdict.verdict === 'unavailable' ? 'unavailable'
+          : classifyRemoval({ subject, list }, { exists: true }, { youUnfollowed });
+        updates.push({ eventId: verdict.eventId, status: 'confirmed', at, classification });
+        if (classification === 'unavailable') {
+          meta.unavailable = applyAvailability(meta.unavailable, { id, username: verdict.account.username, exists: false, at }).unavailable;
+        }
+        confirmedIds.push(verdict.eventId);
+      }
+      applyEventUpdates(events, updates);
+      meta.unseen = unseenCount(events);
+      const confirmed = confirmedIds.map((eventId) => events.items.find((item) => item.id === eventId)).filter(Boolean);
+      return { settled, confirmed };
+    });
+  }
+
+  async function pendingMaybes(subject, list) {
+    const state = (await store.read('lists'))[`${subject.id}:${list}`];
+    return Object.entries(state?.maybe || {})
+      .map(([id, entry]) => ({ eventId: entry.eventId, account: { id, username: state.baseline?.members?.[id]?.u || '' } }))
+      .filter((entry) => entry.account.username);
+  }
+
   async function runLists(subject, signal) {
     let failure = null;
     let inProgress = false;
@@ -174,6 +256,13 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
     }
     for (const list of LIST_TYPES) {
       try {
+        // Maybes left from an earlier read (or an older version) are settled
+        // first, so none waits for the next whole read of a long list.
+        const leftover = await pendingMaybes(subject, list);
+        if (leftover.length) {
+          const { confirmed } = await settleMaybes(subject, list, leftover, signal);
+          await emit(confirmed);
+        }
         const read = await readOneList(subject, list, signal);
         if (!read.inProgress && await listNotShown(subject, list, read, signal)) {
           await markNotShown(subject, list);
@@ -192,11 +281,19 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
           const status = meta.personStatus[subject.id];
           if (status?.reading?.list === list) delete status.reading;
         });
+        // Missing accounts are settled before anything is announced, so an
+        // alert says what happened instead of "maybe".
+        let unsettled = outcome.newMaybes;
+        if (outcome.newMaybes && read.whole) {
+          const { settled, confirmed } = await settleMaybes(subject, list, outcome.maybes, signal);
+          unsettled -= settled.size;
+          outcome = { ...outcome, changed: [...outcome.changed.filter((event) => !settled.has(event.id)), ...confirmed] };
+        }
         await emit(outcome.changed);
-        // Someone missing from a whole read: one quick re-read of that list
-        // confirms a real unfollow now instead of a whole interval later.
-        // Long lists wait for their next read instead, to spare requests.
-        if (outcome.newMaybes && read.whole && read.served <= SPREAD_LIST_ROWS) {
+        // Any missing account not settled above: one quick re-read of that
+        // list confirms a real unfollow now instead of a whole interval
+        // later. Long lists wait for their next read instead.
+        if (unsettled > 0 && read.whole && read.served <= SPREAD_LIST_ROWS) {
           await client.pause(signal);
           const again = await readOneList(subject, list, signal);
           outcome = await applyRead(subject, again);
@@ -292,8 +389,8 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
     await emit(events);
   }
 
-  async function fetchProfile(username, signal) {
-    const answer = await client.get(`/${username}/`, { expect: 'html', label: 'profile', signal });
+  async function fetchProfile(username, signal, { reserve = 0 } = {}) {
+    const answer = await client.get(`/${username}/`, { expect: 'html', label: 'profile', signal, reserve });
     if (answer.notFound) return { exists: false, profileId: '', counts: {} };
     return parseProfileHtml(answer.text);
   }

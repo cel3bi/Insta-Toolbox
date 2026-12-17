@@ -25,9 +25,9 @@ still completes all package checks; future feature work focuses on Tampermonkey.
 
 ## Downloads
 
-[Install or update Tampermonkey](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js).
+[Install or update Tampermonkey](https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js).
 
-The [4.3.1 release](https://github.com/slaveofsolace/Insta-Toolbox/releases/tag/v4.3.1)
+The [4.3.1 release](https://github.com/cel3bi/Insta-Toolbox/releases/tag/v4.3.1)
 provides the extension ZIP, web ZIP, Windows installer, universal macOS DMG/ZIP,
 `SHA256SUMS.txt`, SBOM and provenance attestation. See
 [installation](INSTALLATION.md) for direct links and instructions.

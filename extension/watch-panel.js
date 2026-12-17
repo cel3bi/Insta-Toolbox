@@ -77,8 +77,8 @@ const STYLE = `
 
 // In Tampermonkey, Watch lives in the Insta Toolbox app: it checks around the
 // clock from the tray, which a browser tab cannot do. This card says so.
-export const APP_RELEASES_URL = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest';
-export const WATCH_GUIDE_URL = 'https://github.com/slaveofsolace/Insta-Toolbox/blob/main/docs/WATCH.md';
+export const APP_RELEASES_URL = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest';
+export const WATCH_GUIDE_URL = 'https://github.com/cel3bi/Insta-Toolbox/blob/main/docs/WATCH.md';
 
 // history47, in Tampermonkey: read() returns the Friend Watch 4.6/4.7 states
 // still saved there, save(name, payload) downloads a JSON file.
@@ -207,7 +207,7 @@ export function mountWatchPanel({ container, document, bridge, onStatus = () => 
     + 'The Insta Toolbox extension checks in the background with no tab open, and also catches unsent DMs.', 'wt-note');
   liteNote.dataset.role = 'watch-lite-note';
   const getExtension = create('a', 'How to add the extension');
-  getExtension.href = 'https://github.com/slaveofsolace/Insta-Toolbox/blob/main/docs/INSTALLATION.md#insta-toolbox-app';
+  getExtension.href = 'https://github.com/cel3bi/Insta-Toolbox/blob/main/docs/INSTALLATION.md#insta-toolbox-app';
   getExtension.target = '_blank';
   getExtension.rel = 'noopener noreferrer';
   liteNote.append(document.createTextNode(' '), getExtension);
