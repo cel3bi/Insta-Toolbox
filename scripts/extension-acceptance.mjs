@@ -405,7 +405,7 @@ async function acceptOverlayAccessibility(webContents, baseUrl) {
     rel: metrics.credit.rel,
   }, {
     text: 'created by @slaveofsolace',
-    href: 'https://github.com/slaveofsolace',
+    href: 'https://github.com/cel3bi',
     target: '_blank',
     rel: 'noopener noreferrer',
   });

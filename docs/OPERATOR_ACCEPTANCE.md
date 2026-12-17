@@ -30,7 +30,7 @@ tokens, or private Instagram screenshots in the repository.
    **Allow User Scripts**.
 3. Reload `https://www.instagram.com/`, then press **Alt + Shift + I**.
 4. Confirm the compact header reads **Insta Toolbox** and the credit links to
-   `https://github.com/slaveofsolace`.
+   `https://github.com/cel3bi`.
 5. Confirm there is no global unlock, arm button, or typed authorization phrase.
    Cancel any action-specific destructive confirmation during sections 1–4.
 6. Move the panel, resize it from either lower corner, and change its

@@ -214,6 +214,9 @@ export const TEXT = Object.freeze({
   maybeTip: 'The next read will confirm this or drop it.',
   keptEmpty: 'Nothing kept yet.',
   keptNoMatch: 'Nothing matches your search.',
+  feedNoMatch: 'No changes match your search.',
+  testNotificationSent: 'Test notification sent. If it doesn\'t show, notifications may be off for this app in your system settings.',
+  followBackNote: 'From your own followers and following, as Watch last read them. This takes no extra requests.',
   keptNote: 'Watch can\'t catch a message that was sent and unsent between two DM checks.',
   logEmpty: 'Nothing logged yet. Each check adds a row here.',
   noOwner: 'Open Instagram in this browser and sign in, then come back.',
@@ -394,8 +397,10 @@ export function matchesFilter(event, filter = 'all') {
   }
 }
 
-export function filterEvents(events, filter = 'all') {
-  return newestFirst(feedEvents(events).filter((event) => matchesFilter(event, filter)));
+export function filterEvents(events, filter = 'all', query = '') {
+  const needle = normalizeQuery(query);
+  return newestFirst(feedEvents(events).filter((event) => matchesFilter(event, filter)
+    && (!needle || eventSearchText(event).includes(needle))));
 }
 
 // [{ key, label, events }] newest day first, newest event first in each day.
@@ -435,6 +440,7 @@ export function eventKind(event) {
   if (event?.type === 'post') return 'posts';
   if (event?.type === 'account') return 'back';
   if (event?.change === 'renamed') return 'renamed';
+  if (event?.classification === 'unavailable') return 'gone';
   if (event?.status === 'maybe') return 'maybe';
   return event?.change === 'added' ? 'added' : 'removed';
 }
@@ -500,6 +506,27 @@ export function searchDirectory(directory, query = '', { exclude = [], limit = 2
   return [...matched]
     .sort((a, b) => rank(a) - rank(b) || a.username.localeCompare(b.username))
     .slice(0, limit);
+}
+
+// Who doesn't follow you back, and whom you don't follow back, from the
+// owner's own lists in the snapshot directory. Null until both lists have
+// had a whole read, since half a picture would list everyone.
+export function followBack(people, directory, { locale = undefined } = {}) {
+  const owner = (Array.isArray(people) ? people : []).find((person) => person?.isOwner);
+  if (!owner || !LISTS.every((list) => Number.isFinite(owner.counts?.[list]))) return null;
+  const rows = (Array.isArray(directory) ? directory : []).filter((entry) => entry?.id && cleanUsername(entry.username));
+  const status = owner.status || {};
+  const hidden = LISTS.reduce((sum, list) => sum + (Number(status[list]?.hidden) || 0), 0);
+  const mutual = rows.filter((entry) => entry.followers && entry.following).length;
+  return {
+    notFollowingBack: rows.filter((entry) => entry.following && !entry.followers),
+    notFollowedBack: rows.filter((entry) => entry.followers && !entry.following),
+    mutual,
+    mutualText: `${mutual.toLocaleString(locale)} mutual follow${mutual === 1 ? '' : 's'}.`,
+    hiddenText: hidden
+      ? `Instagram hides ${hidden.toLocaleString(locale)} account${hidden === 1 ? '' : 's'} from your lists, so a few names here may be wrong.`
+      : '',
+  };
 }
 
 export function relationText(entry) {

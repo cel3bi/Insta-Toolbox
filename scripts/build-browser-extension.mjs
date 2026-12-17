@@ -85,7 +85,7 @@ export function scanSources(files) {
   for (const [name, text] of Object.entries(files)) {
     if (/chrome\.cookies|document\.cookie/.test(text)) problems.push(`${name} touches browser cookie storage`);
     if (/\beval\s*\(|new Function\s*\(/.test(text)) problems.push(`${name} evaluates strings as code`);
-    if (/https?:\/\/(?!www\.instagram\.com|github\.com\/celubos|api\.github\.com)/.test(text.replace(/\/\/.*$/gm, ''))
+    if (/https?:\/\/(?!www\.instagram\.com|github\.com\/(?:celubos|cel3bi)|api\.github\.com)/.test(text.replace(/\/\/.*$/gm, ''))
       && !/dashboard|offscreen/.test(name)) {
       const hosts = [...text.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((match) => match[1])
         .filter((host) => !['www.instagram.com', 'github.com', 'api.github.com', 'www.w3.org'].includes(host));

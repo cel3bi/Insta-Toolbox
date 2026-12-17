@@ -1,8 +1,8 @@
-# Insta Toolbox 5.0.1
+# Insta Toolbox 5.0.2
 
-Version **5.0.1** follows 5.0.0. The userscript and the desktop app are the
+Version **5.0.2** follows 5.0.1. The userscript and the desktop app are the
 release channels. The web/PWA package stays on hold at
-[4.3.1](https://github.com/celubos/Insta-Toolbox/releases/tag/v4.3.1). The
+[4.3.1](https://github.com/cel3bi/Insta-Toolbox/releases/tag/v4.3.1). The
 Chrome extension stays in the repository as an advanced, unreleased build.
 
 ## Install or update
@@ -10,21 +10,38 @@ Chrome extension stays in the repository as an advanced, unreleased build.
 Tampermonkey:
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/). In Chrome 138 or newer, enable **Allow User Scripts** in Tampermonkey's extension details; older Chrome and Edge use Developer Mode.
-2. Open the [release install link](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js). Choose **Install**, or **Update** if Insta Toolbox is already installed.
+2. Open the [release install link](https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js). Choose **Install**, or **Update** if Insta Toolbox is already installed.
 3. Reload Instagram and open **IT**. Keep one Insta Toolbox copy enabled.
 
 The Insta Toolbox app:
 
-1. Open the [latest release](https://github.com/slaveofsolace/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.0.1.exe` for Windows, or `Insta-Toolbox-5.0.1-universal.dmg` for macOS. An installed 5.0.0 app updates itself.
+1. Open the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.0.2.exe` for Windows, or `Insta-Toolbox-5.0.2-universal.dmg` for macOS. An installed 5.0.0 or 5.0.1 app updates itself.
 2. Check its SHA-256 against `SHA256SUMS.txt` from the same release.
 3. Open it and follow Watch setup in the app. See [installation](INSTALLATION.md#insta-toolbox-app).
 
 The release's `SHA256SUMS.txt` lists the SHA-256 of every published file.
 Tampermonkey checks the stable release URL for updates, and the app checks the
-latest release. Existing userscript identity, author and stable update URLs
-are preserved.
+latest release. The userscript keeps its identity and author; from 5.0.2 its
+update URLs name the repository's current address, `cel3bi/Insta-Toolbox`.
 
-## Changes since 5.0.0
+## Changes since 5.0.1
+
+- **Deactivated isn't unfollowed:** someone missing from a list is checked in
+  the same check, with a profile lookup and a search of that list. A missing
+  profile shows as deactivated or deleted; otherwise the unfollow is
+  confirmed, or dropped if the search finds them. Maybes left by 5.0.1 are
+  settled on the next check.
+- **Notifications open the app:** Windows toasts carry an address registered
+  for the app, so clicking one, also later from the notification center,
+  opens the feed.
+- **Window stuck after the tray:** a maximized Watch window brought back from
+  the tray keeps drawing.
+- **Additions:** feed search, follow-back lists on People, and a test
+  notification button under Alerts.
+- **Repository address:** updates, userscript update URLs and links use
+  `cel3bi/Insta-Toolbox`.
+
+## Changes in 5.0.1
 
 - **Request limit across restarts:** Watch's hourly request limit was counted
   only while the app ran, so restarting the app started it from zero. Before
@@ -94,13 +111,13 @@ are preserved.
   account.
 - **DM Unsend:** recognizes your messages in Instagram's current layout.
 
-See the [changelog](../CHANGELOG.md), [5.0.1 acceptance](acceptance/5.0.1.md)
-and [5.0.1 compatibility](compatibility/5.0.1.md).
+See the [changelog](../CHANGELOG.md), [5.0.2 acceptance](acceptance/5.0.2.md)
+and [5.0.2 compatibility](compatibility/5.0.2.md).
 
 ## Verification
 
 Full local and CI results for the exact candidate are recorded in its pull
-request; live results are in the [acceptance record](acceptance/5.0.1.md).
+request; live results are in the [acceptance record](acceptance/5.0.2.md).
 Publication promotes the exact successful main CI artifacts through the
 protected release workflow. `latest.yml` and `latest-mac.yml` are checked
 against their package's version and SHA-512 first.

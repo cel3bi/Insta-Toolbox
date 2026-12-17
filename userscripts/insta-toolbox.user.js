@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Insta Toolbox
 // @namespace    https://github.com/slaveofsolace/Insta-Toolbox
-// @version      5.0.1
+// @version      5.0.2
 // @description  Mutual Checker, Presence, and DM Unsend on Instagram.
 // @author       @slaveofsolace
-// @homepageURL  https://github.com/slaveofsolace/Insta-Toolbox
-// @supportURL   https://github.com/slaveofsolace/Insta-Toolbox/issues
-// @downloadURL  https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js
-// @updateURL    https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js
+// @homepageURL  https://github.com/cel3bi/Insta-Toolbox
+// @supportURL   https://github.com/cel3bi/Insta-Toolbox/issues
+// @downloadURL  https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js
+// @updateURL    https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js
 // @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' fill='%23101114'/%3E%3Crect x='160' y='224' width='192' height='128' fill='%23b83d67'/%3E%3Crect x='224' y='352' width='64' height='352' fill='%23b83d67'/%3E%3Crect x='160' y='704' width='192' height='96' fill='%23b83d67'/%3E%3Crect x='416' y='224' width='448' height='128' fill='%23f4f1e8'/%3E%3Crect x='576' y='352' width='128' height='448' fill='%23f4f1e8'/%3E%3C/svg%3E
 // @license      MIT
 // @match        https://www.instagram.com/*
@@ -14633,8 +14633,8 @@ const STYLE = `
 
 // In Tampermonkey, Watch lives in the Insta Toolbox app: it checks around the
 // clock from the tray, which a browser tab cannot do. This card says so.
-const APP_RELEASES_URL = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest';
-const WATCH_GUIDE_URL = 'https://github.com/slaveofsolace/Insta-Toolbox/blob/main/docs/WATCH.md';
+const APP_RELEASES_URL = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest';
+const WATCH_GUIDE_URL = 'https://github.com/cel3bi/Insta-Toolbox/blob/main/docs/WATCH.md';
 
 // history47, in Tampermonkey: read() returns the Friend Watch 4.6/4.7 states
 // still saved there, save(name, payload) downloads a JSON file.
@@ -14763,7 +14763,7 @@ function mountWatchPanel({ container, document, bridge, onStatus = () => {}, onU
     + 'The Insta Toolbox extension checks in the background with no tab open, and also catches unsent DMs.', 'wt-note');
   liteNote.dataset.role = 'watch-lite-note';
   const getExtension = create('a', 'How to add the extension');
-  getExtension.href = 'https://github.com/slaveofsolace/Insta-Toolbox/blob/main/docs/INSTALLATION.md#insta-toolbox-app';
+  getExtension.href = 'https://github.com/cel3bi/Insta-Toolbox/blob/main/docs/INSTALLATION.md#insta-toolbox-app';
   getExtension.target = '_blank';
   getExtension.rel = 'noopener noreferrer';
   liteNote.append(document.createTextNode(' '), getExtension);
@@ -15547,10 +15547,18 @@ function describeEvent(event) {
       if (event.list === 'followers') return owner ? `${who} followed you` : `${who} followed ${friend}`;
       return owner ? `You followed ${who}` : `${friend} followed ${who}`;
     }
+    // An account whose profile is gone did not unfollow anyone: it was
+    // deactivated or deleted. Instagram shows the same page when it blocked
+    // you, which matters on your own lists; on a friend's list it is rare.
+    if (event.classification === 'unavailable') {
+      const where = event.list === 'followers' ? 'followers' : 'following';
+      return owner
+        ? `${maybe}${who} deactivated or deleted their account, or blocked you (gone from your ${where})`
+        : `${maybe}${who} deactivated or deleted their account (gone from ${friend}'s ${where})`;
+    }
     let text;
     if (event.list === 'followers') text = owner ? `${who} unfollowed you` : `${who} unfollowed ${friend}`;
     else text = owner ? `You no longer follow ${who}` : `${friend} unfollowed ${who}`;
-    if (event.classification === 'unavailable') text += ' (account unavailable: deactivated, deleted or blocked you)';
     if (event.classification === 'removed-or-unfollowed') text += ' (they removed you, or you unfollowed on another device)';
     return `${maybe}${text}`;
   }
@@ -16025,7 +16033,7 @@ const { assertReadOnlyQuery } = localModules["extension/watch/allowlist.js"];
 const { applyAvailability, applyListRead, applyProfileCounts, applyStoryTray, applyThreadRead, classifyRemoval, threadsNeedingRead } = localModules["extension/watch/change-engine.js"];
 const { GLOBAL_STOP_KINDS, WatchError, asWatchError, describeError } = localModules["extension/watch/errors.js"];
 const { LIST_TYPES, readList } = localModules["extension/watch/list-reader.js"];
-const { cleanId, cleanUsername, parseDirectThreads, parseProfileHtml, parseReelsTray } = localModules["extension/watch/parsers.js"];
+const { cleanId, cleanUsername, parseDirectThreads, parseFriendshipPage, parseProfileHtml, parseReelsTray } = localModules["extension/watch/parsers.js"];
 const { backoffAfterLimit, canAddFriend, nextJob, planJobs } = localModules["extension/watch/scheduler.js"];
 const { MAX_LOG, appendEvents, applyEventUpdates, unseenCount } = localModules["extension/watch/store.js"];
 // The Watch engine: runs due jobs one at a time and saves after each.
@@ -16058,6 +16066,8 @@ const PROFILE_FRESH_MS = 6 * 60 * 60_000;
 // Requests a friend's list read leaves in the hourly budget, for your own
 // lists, DMs and profile checks. It resumes from its checkpoint later.
 const FRIEND_LIST_RESERVE = 60;
+// Missing accounts checked right away after one list read (2 requests each).
+const PROBE_LIMIT = 10;
 const KEEP_MODES = new Set(['record', 'text', 'thumbnail', 'media']);
 const DM_SCOPES = new Set(['all', 'one-to-one', 'chosen']);
 
@@ -16157,7 +16167,9 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
       meta.unseen = unseenCount(events);
       const changed = [...result.events, ...result.updates.filter((update) => update.status === 'confirmed')
         .map((update) => events.items.find((item) => item.id === update.eventId)).filter(Boolean)];
-      return { newMaybes: result.events.filter((event) => event.status === 'maybe').length, changed };
+      const maybes = result.events.filter((event) => event.status === 'maybe')
+        .map((event) => ({ eventId: event.id, account: { ...event.account } }));
+      return { newMaybes: maybes.length, maybes, changed };
     });
   }
 
@@ -16190,6 +16202,84 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
     });
   }
 
+  // Is this exact account in the list? Instagram's own followers dialog has a
+  // search box; searching the username costs one request instead of a whole
+  // read, and the account is matched by ID, not by name.
+  async function listIncludes(subject, list, account, signal, reserve) {
+    const answer = await client.get(`/api/v1/friendships/${subject.id}/${list}/`, {
+      params: { count: 12, search_surface: 'follow_list_page', query: account.username, enable_groups: 'true' },
+      expect: 'json', label: `${subject.isOwner ? 'you' : `@${subject.username}`} ${list} search`, signal, reserve,
+    });
+    return parseFriendshipPage(answer.json).rows.some((row) => row.id === account.id);
+  }
+
+  // Someone missing from a whole read is checked at once instead of waiting
+  // for the next read (on long lists, hours). Live 2026-12-17: three
+  // "maybe unfollowed" rows on a 1,400-account list, two of them deactivated
+  // accounts. A missing profile means the account is gone (deactivated,
+  // deleted, or it blocked you); a profile that is still there is searched
+  // for in the list: found means the read missed it, not found confirms the
+  // unfollow. Up to PROBE_LIMIT per read; the rest wait for the next read.
+  async function settleMaybes(subject, list, maybes, signal) {
+    const reserve = subject.isOwner ? 0 : FRIEND_LIST_RESERVE;
+    const verdicts = [];
+    for (const pending of maybes.slice(0, PROBE_LIMIT)) {
+      try {
+        const profile = await fetchProfile(pending.account.username, signal, { reserve });
+        if (!profile.exists) {
+          verdicts.push({ ...pending, verdict: 'unavailable' });
+          continue;
+        }
+        await client.pause(signal);
+        const found = await listIncludes(subject, list, pending.account, signal, reserve);
+        verdicts.push({ ...pending, verdict: found ? 'present' : 'gone' });
+      } catch (error) {
+        const failed = asWatchError(error);
+        if (failed.kind === 'aborted' || GLOBAL_STOP_KINDS.has(failed.kind)) throw failed;
+        break;
+      }
+    }
+    if (!verdicts.length) return { settled: new Set(), confirmed: [] };
+    const at = now();
+    const key = `${subject.id}:${list}`;
+    return store.transact(['lists', 'events', 'meta'], ({ lists, events, meta }) => {
+      const state = lists[key];
+      const updates = [];
+      const confirmedIds = [];
+      const settled = new Set();
+      for (const verdict of verdicts) {
+        const id = verdict.account.id;
+        if (!state?.maybe?.[id] || state.maybe[id].eventId !== verdict.eventId) continue;
+        settled.add(verdict.eventId);
+        delete state.maybe[id];
+        if (verdict.verdict === 'present') {
+          updates.push({ eventId: verdict.eventId, status: 'dropped', at });
+          continue;
+        }
+        delete state.baseline.members[id];
+        const youUnfollowed = Boolean(meta.recentUnfollows?.[id]);
+        const classification = verdict.verdict === 'unavailable' ? 'unavailable'
+          : classifyRemoval({ subject, list }, { exists: true }, { youUnfollowed });
+        updates.push({ eventId: verdict.eventId, status: 'confirmed', at, classification });
+        if (classification === 'unavailable') {
+          meta.unavailable = applyAvailability(meta.unavailable, { id, username: verdict.account.username, exists: false, at }).unavailable;
+        }
+        confirmedIds.push(verdict.eventId);
+      }
+      applyEventUpdates(events, updates);
+      meta.unseen = unseenCount(events);
+      const confirmed = confirmedIds.map((eventId) => events.items.find((item) => item.id === eventId)).filter(Boolean);
+      return { settled, confirmed };
+    });
+  }
+
+  async function pendingMaybes(subject, list) {
+    const state = (await store.read('lists'))[`${subject.id}:${list}`];
+    return Object.entries(state?.maybe || {})
+      .map(([id, entry]) => ({ eventId: entry.eventId, account: { id, username: state.baseline?.members?.[id]?.u || '' } }))
+      .filter((entry) => entry.account.username);
+  }
+
   async function runLists(subject, signal) {
     let failure = null;
     let inProgress = false;
@@ -16201,6 +16291,13 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
     }
     for (const list of LIST_TYPES) {
       try {
+        // Maybes left from an earlier read (or an older version) are settled
+        // first, so none waits for the next whole read of a long list.
+        const leftover = await pendingMaybes(subject, list);
+        if (leftover.length) {
+          const { confirmed } = await settleMaybes(subject, list, leftover, signal);
+          await emit(confirmed);
+        }
         const read = await readOneList(subject, list, signal);
         if (!read.inProgress && await listNotShown(subject, list, read, signal)) {
           await markNotShown(subject, list);
@@ -16219,11 +16316,19 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
           const status = meta.personStatus[subject.id];
           if (status?.reading?.list === list) delete status.reading;
         });
+        // Missing accounts are settled before anything is announced, so an
+        // alert says what happened instead of "maybe".
+        let unsettled = outcome.newMaybes;
+        if (outcome.newMaybes && read.whole) {
+          const { settled, confirmed } = await settleMaybes(subject, list, outcome.maybes, signal);
+          unsettled -= settled.size;
+          outcome = { ...outcome, changed: [...outcome.changed.filter((event) => !settled.has(event.id)), ...confirmed] };
+        }
         await emit(outcome.changed);
-        // Someone missing from a whole read: one quick re-read of that list
-        // confirms a real unfollow now instead of a whole interval later.
-        // Long lists wait for their next read instead, to spare requests.
-        if (outcome.newMaybes && read.whole && read.served <= SPREAD_LIST_ROWS) {
+        // Any missing account not settled above: one quick re-read of that
+        // list confirms a real unfollow now instead of a whole interval
+        // later. Long lists wait for their next read instead.
+        if (unsettled > 0 && read.whole && read.served <= SPREAD_LIST_ROWS) {
           await client.pause(signal);
           const again = await readOneList(subject, list, signal);
           outcome = await applyRead(subject, again);
@@ -16319,8 +16424,8 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
     await emit(events);
   }
 
-  async function fetchProfile(username, signal) {
-    const answer = await client.get(`/${username}/`, { expect: 'html', label: 'profile', signal });
+  async function fetchProfile(username, signal, { reserve = 0 } = {}) {
+    const answer = await client.get(`/${username}/`, { expect: 'html', label: 'profile', signal, reserve });
     if (answer.notFound) return { exists: false, profileId: '', counts: {} };
     return parseProfileHtml(answer.text);
   }
@@ -16635,7 +16740,7 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
   });
 }
 
-return Object.freeze({ SPREAD_LIST_ROWS, FRIEND_LIST_RESERVE, createWatchEngine });
+return Object.freeze({ SPREAD_LIST_ROWS, FRIEND_LIST_RESERVE, PROBE_LIMIT, createWatchEngine });
 })();
 localModules["extension/watch/snapshot.js"] = (() => {
 const { describeEvent } = localModules["extension/watch/change-engine.js"];
@@ -16648,6 +16753,11 @@ const { describeError } = localModules["extension/watch/errors.js"];
 
 const MINUTE = 60_000;
 const SNAPSHOT_EVENTS = 300;
+// Settings -> Alerts -> "Send a test notification", the same in every host.
+const TEST_NOTIFICATION = Object.freeze({
+  title: 'Insta Toolbox Watch',
+  body: 'Test notification. Click it to open your feed.',
+});
 const SNAPSHOT_LOG = 400;
 
 function statusText(meta, now = Date.now()) {
@@ -16714,7 +16824,7 @@ async function buildSnapshot(store, { now = Date.now(), events: eventLimit = SNA
   };
 }
 
-return Object.freeze({ SNAPSHOT_EVENTS, SNAPSHOT_LOG, statusText, buildSnapshot });
+return Object.freeze({ SNAPSHOT_EVENTS, TEST_NOTIFICATION, SNAPSHOT_LOG, statusText, buildSnapshot });
 })();
 localModules["extension/watch-bridge.js"] = (() => {
 const { createInstagramClient } = localModules["extension/watch/client.js"];
@@ -17824,7 +17934,7 @@ globalThis.InstaToolboxWatchPanel = Object.freeze({
           <details class="settings-inline"><summary>Message options</summary><div data-role="unsend-plan"><div class="field"><select id="insta-toolbox-unsend-scope" data-role="unsend-scope" aria-label="Messages to unsend"><option value="all">All messages you sent</option><option value="newest">Newest messages</option><option value="oldest">Oldest messages</option></select></div><div class="field" data-role="unsend-count-field"><label for="insta-toolbox-unsend-count">Number of messages</label><input id="insta-toolbox-unsend-count" type="number" min="1" max="250" value="1" data-role="unsend-count"></div></div><div class="field"><label for="insta-toolbox-reaction-limit">Reactions to remove</label><input id="insta-toolbox-reaction-limit" type="number" min="1" max="5000" placeholder="All" data-role="reaction-limit"><small>Leave blank for all your reactions.</small></div><div class="toolbar"><button class="button quiet" type="button" data-action="run-reactions" data-role="reactions-only" hidden>Remove reactions only</button><button class="button quiet" type="button" data-action="scan-sent">Check conversation</button><button class="button quiet" type="button" data-action="read-messages">Read visible thread</button><label class="file quiet">Import reviewed DM job<input type="file" accept=".json,application/json" data-file="dm"></label><button class="button quiet" type="button" data-action="dm-dry-run">Check exact message</button></div></details><div class="card" data-role="dm-result" hidden></div><ul class="list" data-role="message-list" hidden></ul><section class="card" aria-label="Ghost Mode"><div data-role="inbox-cleanup"></div></section></section>
       </div>
       <div class="run-panel" data-role="run-panel" hidden><div class="run-head"><strong data-role="run-title"></strong><button class="button danger" type="button" data-action="stop-run" data-role="stop-run">Stop</button></div><div class="run-bar"><span data-role="run-fill"></span></div><p class="lead" data-role="run-detail"></p><ul class="list" data-role="run-results"></ul></div>
-      <footer class="footer"><a href="https://github.com/slaveofsolace" target="_blank" rel="noopener noreferrer">created by @slaveofsolace</a></footer>
+      <footer class="footer"><a href="https://github.com/cel3bi" target="_blank" rel="noopener noreferrer">created by @slaveofsolace</a></footer>
       <button class="resize start" type="button" data-role="resize-start" aria-label="Resize Insta Toolbox from the lower-left corner; use arrow keys for precise sizing" title="Drag to resize · Arrow keys resize"></button>
       <button class="resize end" type="button" data-role="resize-end" aria-label="Resize Insta Toolbox from the lower-right corner; use arrow keys for precise sizing" title="Drag to resize · Arrow keys resize"></button>
     </aside>

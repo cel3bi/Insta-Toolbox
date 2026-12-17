@@ -388,7 +388,7 @@ test('removals are classified from one profile check', () => {
   assert.equal(classifyRemoval({ subject: OWNER, list: 'following' }, { exists: true }, { youUnfollowed: true }), 'you-unfollowed');
   assert.equal(classifyRemoval({ subject: OWNER, list: 'followers' }, null), null);
   const event = { type: 'follow', change: 'removed', list: 'followers', status: 'confirmed', subject: OWNER, account: { id: '3', username: 'u3' }, classification: 'unavailable' };
-  assert.match(describeEvent(event), /account unavailable/);
+  assert.equal(describeEvent(event), '@u3 deactivated or deleted their account, or blocked you (gone from your followers)');
   const gone = applyAvailability({}, { id: '3', username: 'u3', exists: false, at: 1 });
   const back = applyAvailability(gone.unavailable, { id: '3', username: 'u3', exists: true, at: 2 });
   assert.equal(back.events[0].change, 'came-back');

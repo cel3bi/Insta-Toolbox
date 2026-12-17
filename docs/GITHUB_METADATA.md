@@ -1,6 +1,6 @@
 # GitHub repository settings
 
-Current version: **5.0.1**. Active channels: the userscript and the desktop app. Held web package and Chrome extension: **4.3.1**.
+Current version: **5.0.2**. Active channels: the userscript and the desktop app. Held web package and Chrome extension: **4.3.1**.
 
 Keep the stable userscript URL on the published release channel. Link the pinned development build and its validation separately; do not label an unreleased candidate as the latest stable release.
 
@@ -10,7 +10,7 @@ Keep the stable userscript URL on the published release channel. Link the pinned
 
 ## Homepage
 
-`https://slaveofsolace.github.io/Insta-Toolbox/`
+`https://cel3bi.github.io/Insta-Toolbox/`
 
 ## Topics
 
@@ -27,11 +27,11 @@ Keep the stable userscript URL on the published release channel. Link the pinned
 
 ## Version information
 
-[5.0.1 changes, checksums and validation](DEVELOPMENT_RELEASE.md).
+[5.0.2 changes, checksums and validation](DEVELOPMENT_RELEASE.md).
 
 ## Stable userscript
 
-`https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js`
+`https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js`
 
 The public repository should use **Insta-Toolbox** as its name and `main` as its
 default branch. Do not publish raw-branch userscript URLs or old-name release
@@ -39,7 +39,7 @@ aliases.
 
 ## Desktop app
 
-`https://github.com/slaveofsolace/Insta-Toolbox/releases/latest`
+`https://github.com/cel3bi/Insta-Toolbox/releases/latest`
 
 The app updates itself from the latest release through `latest.yml` and
 `latest-mac.yml`. Keep both with every release that ships the app.

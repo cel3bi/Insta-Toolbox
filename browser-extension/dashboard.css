@@ -455,6 +455,7 @@ main:focus { outline: none; }
 }
 .filters::-webkit-scrollbar { display: none; }
 .filters .pill { flex: 0 0 auto; }
+.feed-search { margin-top: calc(var(--space-2) * -1); }
 
 .pill {
   min-height: var(--target);
@@ -664,6 +665,35 @@ main:focus { outline: none; }
 .picker-who .profile { margin-left: calc(var(--space-2) * -1); }
 
 .plain-list { margin: 0; padding: 0; list-style: none; }
+
+/* Follow-back: two folds that keep their open state across redraws. */
+.fold { border-bottom: 1px solid var(--line); }
+.fold-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.fold-summary::-webkit-details-marker { display: none; }
+.fold-summary::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin: 0 var(--space-1);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--fast) var(--ease);
+}
+.fold[open] > .fold-summary::before { transform: rotate(45deg); }
+.fold-summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
+.fold-list { max-height: 420px; overflow-y: auto; padding-bottom: var(--space-2); }
+.fold-list .plain-row:last-child { border-bottom: 0; }
+.fold-empty { padding: var(--space-2) 0; }
 .plain-row {
   display: flex;
   flex-wrap: wrap;

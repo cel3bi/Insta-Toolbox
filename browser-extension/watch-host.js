@@ -15,12 +15,12 @@ import { createInstagramClient, createRequestBudget } from '../extension/watch/c
 import { createWatchEngine } from '../extension/watch/engine.js';
 import { importFriendWatch47 } from '../extension/watch/import-47.js';
 import { estimateFriendCycle } from '../extension/watch/scheduler.js';
-import { buildSnapshot as sharedBuildSnapshot, statusText as sharedStatusText } from '../extension/watch/snapshot.js';
+import { TEST_NOTIFICATION, buildSnapshot as sharedBuildSnapshot, statusText as sharedStatusText } from '../extension/watch/snapshot.js';
 import { createWatchStore, unseenCount } from '../extension/watch/store.js';
 
 export const NATIVE_HOST = 'com.insta_toolbox.watch';
-export const RELEASES_API = 'https://api.github.com/repos/slaveofsolace/Insta-Toolbox/releases/latest';
-export const EXTENSION_DOWNLOAD = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox-extension.zip';
+export const RELEASES_API = 'https://api.github.com/repos/cel3bi/Insta-Toolbox/releases/latest';
+export const EXTENSION_DOWNLOAD = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox-extension.zip';
 
 export function isNewerVersion(latest, current) {
   const parse = (value) => String(value || '').replace(/^v/, '').split('.').map((part) => Number(part));
@@ -389,6 +389,13 @@ export function createWatchHost({ chrome, fetchImpl, now = Date.now, random = Ma
       return { hours: estimateFriendCycle(sizes, meta.settings) };
     },
     testSound: async () => { await playSound(); return true; },
+    testNotification: async () => {
+      if (!chrome.notifications?.create) throw new Error('Chrome notifications are not available.');
+      await chrome.notifications.create('watch-test', {
+        type: 'basic', iconUrl: 'icons/icon-128.png', title: TEST_NOTIFICATION.title, message: TEST_NOTIFICATION.body, priority: 0,
+      });
+      return true;
+    },
     keptMedia: async ({ messageId }) => (await chrome.storage.local.get(mediaKey(String(messageId))))[mediaKey(String(messageId))] || null,
   };
 

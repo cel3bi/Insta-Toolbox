@@ -28,12 +28,12 @@ const presenceActions = await readFile(
 );
 
 test('the userscript carries the metadata Tampermonkey needs to install and auto-update from GitHub', () => {
-  const stableUrl = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js';
+  const stableUrl = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js';
   assert.match(source, /^\/\/ ==UserScript==/);
   assert.ok(source.includes(`// @downloadURL  ${stableUrl}`), 'the release asset drives one-click install');
   assert.ok(source.includes(`// @updateURL    ${stableUrl}`), 'the release asset drives auto-update');
-  assert.match(source, /@homepageURL\s+https:\/\/github\.com\/slaveofsolace\/Insta-Toolbox/);
-  assert.match(source, /@supportURL\s+https:\/\/github\.com\/slaveofsolace\/Insta-Toolbox\/issues/);
+  assert.match(source, /@homepageURL\s+https:\/\/github\.com\/cel3bi\/Insta-Toolbox/);
+  assert.match(source, /@supportURL\s+https:\/\/github\.com\/cel3bi\/Insta-Toolbox\/issues/);
   assert.match(source, /@license\s+MIT/);
   assert.doesNotMatch(source, /raw\.githubusercontent\.com\/[^\s]*\/(?!main\/)(?:refs\/)?heads/);
   const metadataBlock = source.slice(0, source.indexOf('==/UserScript=='));

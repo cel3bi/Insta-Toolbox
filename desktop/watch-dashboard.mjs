@@ -16,6 +16,7 @@
 
 import { importFriendWatch47 } from '../extension/watch/import-47.js';
 import { estimateFriendCycle } from '../extension/watch/scheduler.js';
+import { TEST_NOTIFICATION } from '../extension/watch/snapshot.js';
 import { unseenCount } from '../extension/watch/store.js';
 import { sanitizeSettingsPatch } from './watch-service.mjs';
 import { allowInstagramNavigation, externalUrl } from './watch-window.mjs';
@@ -35,7 +36,7 @@ export const INSTAGRAM_DASHBOARD_COMMANDS = Object.freeze(['instagramFrame', 'in
 // Every command the dashboard sends, plus the app's own.
 export const DASHBOARD_COMMANDS = Object.freeze([
   'snapshot', 'checkNow', 'addPerson', 'removePerson', 'updateSettings', 'completeSetup', 'markSeen',
-  'import47', 'exportAll', 'clearAll', 'estimateCycle', 'testSound', 'keptMedia', 'checkForUpdate',
+  'import47', 'exportAll', 'clearAll', 'estimateCycle', 'testSound', 'testNotification', 'keptMedia', 'checkForUpdate',
   'installUpdate', 'openInstagram', 'pause', 'resume', ...LIVE_DASHBOARD_COMMANDS, ...INSTAGRAM_DASHBOARD_COMMANDS,
 ]);
 const EXPORT_DOCS = Object.freeze(['meta', 'lists', 'events', 'dm', 'stories', 'profiles']);
@@ -122,6 +123,8 @@ export function createDashboardCommands({
   setOpenAtLogin = async () => {},
   openInstagram = () => {},
   beep = () => {},
+  // Shows one notification that opens the feed when clicked.
+  notify = null,
   updater = null,
   media = null,
   // The Live Like Me runner (live-like-me.mjs), when it runs.
@@ -196,6 +199,10 @@ export function createDashboardCommands({
       return { hours: estimateFriendCycle(sizes, meta.settings) };
     },
     testSound: async () => { beep(); return true; },
+    testNotification: async () => {
+      if (!notify) throw new Error('Notifications are not available in this app.');
+      return notify({ ...TEST_NOTIFICATION });
+    },
     keptMedia: async ({ messageId }) => (media ? media.read(String(messageId ?? '')) : null),
     checkForUpdate: async () => (updater ? updater.check() : { ...NO_UPDATE }),
     installUpdate: async () => {

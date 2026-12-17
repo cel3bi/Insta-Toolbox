@@ -22,6 +22,7 @@ import {
   eventPeople,
   feedEvents,
   filterEvents,
+  followBack,
   groupByDay,
   importSummary,
   jobName,
@@ -107,6 +108,34 @@ test('feed filters', () => {
   assert.deepEqual(ids('friends'), ['e2']);
   assert.deepEqual(ids('dms'), ['e5']);
   assert.deepEqual(ids('deletions'), ['e7', 'e6', 'e5']);
+});
+
+test('the feed search matches usernames and words, inside the chosen filter', () => {
+  const ids = (filter, query) => filterEvents(EVENTS, filter, query).map((event) => event.id);
+  assert.deepEqual(ids('all', '@ALEX'), ['e7', 'e6', 'e2']);
+  assert.deepEqual(ids('friends', 'alex'), ['e2']);
+  assert.deepEqual(ids('all', 'see you at 8'), ['e5'], 'kept message text counts');
+  assert.deepEqual(ids('you', 'kim'), []);
+  assert.deepEqual(ids('all', '   '), ids('all'));
+});
+
+test('follow-back lists come from your own lists, and wait for both to be read', () => {
+  const directory = [
+    { id: '1', username: 'both', followers: true, following: true },
+    { id: '2', username: 'fan', followers: true },
+    { id: '3', username: 'idol', following: true },
+    { id: '4', username: 'not valid!', following: true },
+  ];
+  const me = { ...owner, counts: { followers: 2, following: 3 }, status: {} };
+  const result = followBack([me, { ...alex, counts: {} }], directory);
+  assert.deepEqual(result.notFollowingBack.map((entry) => entry.username), ['idol']);
+  assert.deepEqual(result.notFollowedBack.map((entry) => entry.username), ['fan']);
+  assert.equal(result.mutualText, '1 mutual follow.');
+  assert.equal(result.hiddenText, '');
+  assert.equal(followBack([{ ...me, counts: { followers: 2, following: null } }], directory), null, 'one list is not enough');
+  assert.equal(followBack([alex], directory), null);
+  const hidden = followBack([{ ...me, status: { followers: { hidden: 2 } } }], directory, { locale: 'en-US' });
+  assert.match(hidden.hiddenText, /^Instagram hides 2 accounts from your lists/);
 });
 
 test('dropped maybes never reach the feed or Kept, only the log', () => {
@@ -408,7 +437,7 @@ test('the desktop wizard starts with Start with Windows on and has no desktop mi
 });
 
 test('the update banner: steps in the extension, restart or a GitHub link in the app', () => {
-  const link = 'https://github.com/slaveofsolace/Insta-Toolbox/releases/latest';
+  const link = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest';
   assert.deepEqual(updateBanner(null), { show: false });
   assert.deepEqual(updateBanner({ version: '5.0.0', latest: '5.0.1', available: false }), { show: false });
   assert.deepEqual(updateBanner({ version: '5.0.0', latest: '5.0.1', available: true, download: link }), {

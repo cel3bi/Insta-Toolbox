@@ -14,8 +14,8 @@ Watch replaces Friend Watch from 4.6 and 4.7.
 
 **Insta Toolbox app.** Watch runs in the desktop app for Windows and macOS. The app checks around the clock from the tray, with or without a browser open. You sign in to Instagram yourself, once, in the app's own Instagram tab. **Pop out** moves that tab into its own window; closing the window brings it back. You get:
 
-- the full dashboard (feed, people, kept messages, log, settings);
-- notifications and an optional daily summary; the window title and the tray show the number of new changes;
+- the full dashboard (feed with search, people with follow-back lists, kept messages, log, settings);
+- notifications and an optional daily summary; clicking a notification opens the feed, also later from the notification center. The window title and the tray show the number of new changes;
 - unsent-DM tracking, which starts after you open your Instagram inbox once in the app's Instagram tab.
 
 Setup happens in the app. It asks whether Insta Toolbox should start with Windows (open at login on macOS), in the tray. Closing the window keeps the app running. See [installation](INSTALLATION.md#insta-toolbox-app).
@@ -28,16 +28,16 @@ Setup happens in the app. It asks whether Insta Toolbox should start with Window
 
 - **First read.** The first complete read of a list is a quiet starting point. It reports nothing.
 - **Someone new.** Someone who appears after a complete read is new, and is reported at once.
-- **Someone missing.** Someone missing from a complete read shows at once as **maybe**. Watch re-reads that list a few seconds later in the same check. Missing again means confirmed; present again means the maybe is dropped quietly (the log keeps a note).
+- **Someone missing.** Someone missing from a complete read is checked in the same check: Watch looks up their profile, then searches the list for them. Found means nothing changed, so nothing is reported (the log keeps a note); gone means confirmed. Up to 10 people per list are checked this way; anyone past that shows as **maybe** and is settled on the next check.
 - **Partial reads.** A partial read never removes anyone. Instagram serves lists in shifting pages and sometimes holds accounts back, so a read only counts as complete when one of these is true:
   - one pass ended with every row a different account;
   - repeated passes stopped finding anyone new.
 
   Pages where Instagram skipped rows are never complete.
 - **Lists you can't see.** When a friend's list comes back empty but their profile shows people in it (a private account you don't follow, for example), Watch says so on their card and keeps no record of it. If Instagram shows the list later, that first read is a quiet starting point.
-- **Why someone is gone.** After a confirmed removal, one profile check says which of these it was:
-  - **unfollowed**;
-  - **account unavailable**: deactivated, deleted or blocked you, which Instagram shows the same way;
+- **Why someone is gone.** The profile check says which of these it was:
+  - **unfollowed**: their profile is still there;
+  - **deactivated or deleted**: their profile is gone too. On your own lists this can also mean they blocked you, which Instagram shows the same way;
   - **they removed you, or you unfollowed on another device**. Watch notices when you confirm an Unfollow on Instagram in this browser.
 
   Unavailable accounts are rechecked daily, and you hear if they come back.

@@ -35,6 +35,7 @@ import { createMirrorReader, matchesQuery, validateEvent } from './watch-mirror.
 import { DESKTOP_WATCH_DIRECTORY, MIRROR_DIRECTORY } from './watch-paths.mjs';
 import { createUpdater, loadAutoUpdater } from './watch-updater.mjs';
 import { createInstagramDock } from './instagram-dock.mjs';
+import { OPEN_SCHEME, OPEN_SECTIONS, openingNotification } from './notifications.mjs';
 import {
   INSTAGRAM_PARTITION, configureInstagramSession, createHistoryWindow, isHistoryPageUrl,
 } from './watch-window.mjs';
@@ -129,6 +130,19 @@ export async function installWatchDesktop({
     session, shell,
   } = electron;
   const settings = createAppSettings({ userDataRoot, fs });
+  // Notifications are kept until clicked and, on Windows, open their section
+  // even when clicked later in the notification center (notifications.mjs).
+  const keptNotifications = new Set();
+  const notificationsFor = (section) => openingNotification(Notification, { section, platform, kept: keptNotifications });
+  if (platform === 'win32') {
+    try { app.setAppUserModelId(APP_USER_MODEL_ID); } catch { /* notifications fall back to the default id */ }
+  }
+  try {
+    if (app.isPackaged) app.setAsDefaultProtocolClient(OPEN_SCHEME);
+    else app.setAsDefaultProtocolClient(OPEN_SCHEME, process.execPath, [path.resolve(appRoot)]);
+  } catch (error) {
+    log(`Notification links could not be registered: ${error?.message || error}`);
+  }
   let current = await settings.read();
   const mirrorDir = path.join(userDataRoot, MIRROR_DIRECTORY);
   const watchDataDir = path.join(userDataRoot, DESKTOP_WATCH_DIRECTORY);
@@ -220,8 +234,11 @@ export async function installWatchDesktop({
   // Shows the Watch window on one of its sections.
   function showSection(section) {
     const window = openWatchWindow();
-    const send = () => { if (!window.isDestroyed()) window.webContents.send(SHOW_SECTION_CHANNEL, section); };
-    if (window.webContents.isLoading()) window.webContents.once('did-finish-load', send);
+    const contents = window.webContents;
+    const send = () => { if (!window.isDestroyed()) contents.send(SHOW_SECTION_CHANNEL, section); };
+    // A new window starts loading a moment after it is made, so "not loading"
+    // does not mean the page is there yet: wait for the Watch page itself.
+    if (contents.isLoading() || !isWatchPageUrl(contents.getURL())) contents.once('did-finish-load', send);
     else send();
   }
 
@@ -392,7 +409,7 @@ export async function installWatchDesktop({
         session: ses,
         token,
         dataDir: watchDataDir,
-        Notification,
+        Notification: notificationsFor('feed'),
         paused: current.watchPaused,
         onChange: (docs) => {
           announceChange();
@@ -406,7 +423,7 @@ export async function installWatchDesktop({
           void settings.update({ watchPaused: value }).then((next) => { current = next; }, logError);
           refreshTray();
         },
-        onAlertClick: () => openWatchWindow(),
+        onAlertClick: () => showSection('feed'),
         afterTick,
         log,
       });
@@ -425,6 +442,14 @@ export async function installWatchDesktop({
         openInstagram: () => openInstagramWindow(),
         instagram,
         beep: () => shell.beep(),
+        notify: ({ title, body }) => {
+          const Opening = notificationsFor('feed');
+          if (!Opening?.isSupported()) throw new Error('This computer is not showing app notifications.');
+          const note = new Opening({ title, body });
+          note.on('click', () => showSection('feed'));
+          note.show();
+          return true;
+        },
         updater,
         media,
         live,
@@ -469,9 +494,9 @@ export async function installWatchDesktop({
           showWindow: () => openInstagramWindow(),
           checkAccount: accountCheckFor({ client: created.client, store: created.store }),
         }),
-        Notification,
+        Notification: notificationsFor('live'),
         onChange: () => announceChange(),
-        onNotificationClick: () => openWatchWindow(),
+        onNotificationClick: () => showSection('live'),
         log,
       });
     } catch (error) {
@@ -502,9 +527,9 @@ export async function installWatchDesktop({
         autoUpdater,
         version: app.getVersion(),
         platform,
-        Notification,
+        Notification: notificationsFor('feed'),
         onChange: () => announceChange(),
-        onNotificationClick: () => openWatchWindow(),
+        onNotificationClick: () => showSection('feed'),
         beforeInstall: () => {
           quitting = true;
           service?.stop();
@@ -715,5 +740,10 @@ export async function installWatchDesktop({
     openWatchWindow,
     openHistoryWindow,
     openInstagramWindow,
+    // A notification's open address: Watch on that section.
+    openSection(section) {
+      if (!service || !OPEN_SECTIONS.includes(section)) return openWatchWindow();
+      return showSection(section);
+    },
   });
 }

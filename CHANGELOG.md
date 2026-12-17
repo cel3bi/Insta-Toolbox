@@ -2,6 +2,21 @@
 
 This project uses [Semantic Versioning](https://semver.org/).
 
+## 5.0.2 - 2026-12-17
+
+- Watch settles someone missing from a list in the same check, with a
+  profile lookup and a search of that list: a missing profile shows as
+  deactivated or deleted (or, on your own lists, blocked you), otherwise the
+  unfollow is confirmed, or dropped when the search finds them. Maybes left
+  by 5.0.1 are settled on the next check.
+- Clicking a Watch notification opens the app on the feed, also later from
+  the Windows notification center. Notifications are kept until clicked.
+- A maximized Watch window brought back from the tray keeps drawing.
+- The feed has a search box, People lists who doesn't follow you back and
+  whom you don't follow back, and Alerts can send a test notification.
+- Updates, userscript update URLs and links use the repository's current
+  address, `cel3bi/Insta-Toolbox`.
+
 ## 5.0.1 - 2026-12-02
 
 - Watch's hourly request limit holds across restarts: before its first

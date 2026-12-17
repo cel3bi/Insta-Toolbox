@@ -56,7 +56,9 @@ function fakeInstagram() {
     if (list) {
       const [, id, type] = list;
       if (world.failLists.has(id)) return reply(404, '<html>missing</html>', href);
-      const all = world.lists[`${id}:${type}`] || [];
+      const query = url.searchParams.get('query') || '';
+      const listed = (query && world.searchLists?.[`${id}:${type}`]) || world.lists[`${id}:${type}`] || [];
+      const all = query ? listed.filter((uid) => `u${uid}`.includes(query)) : listed;
       const offset = Number(url.searchParams.get('max_id') || 0);
       if (world.stalls && world.stalls.at === world.requests.length) world.stalls.controller.abort();
       const page = all.slice(offset, offset + 25);
@@ -113,21 +115,25 @@ test('the first check takes quiet baselines for you and every friend', async () 
   assert.ok(meta.status.wakeAt > ctx.clock.now);
 });
 
-test('an unfollow shows as maybe, the same check confirms it, and a profile check names it', async () => {
+test('an unfollow is settled in the same check: the profile is there and a list search no longer finds them', async () => {
   const ctx = await setup();
   ctx.world.lists = { '100:followers': ids(1, 5), '100:following': [] };
   await ctx.engine.tick({ maxJobs: 5 });
   ctx.world.lists['100:followers'] = ['1', '2', '3', '4'];
   ctx.world.profiles.u5 = { id: '5' };
   ctx.clock.now += 16 * MINUTE;
+  const before = ctx.world.requests.length;
   await ctx.engine.tick({ maxJobs: 5 });
   const events = await feed(ctx.store);
   assert.equal(events.length, 1);
-  assert.equal(events[0].status, 'confirmed', 'the quick re-read in the same check confirmed it');
+  assert.equal(events[0].status, 'confirmed', 'settled at once, no maybe left');
   assert.equal(events[0].classification, 'unfollowed');
   assert.equal(describeEvent(events[0]), '@u5 unfollowed you');
-  assert.ok(ctx.alerts.some((event) => event.status === 'maybe'));
+  assert.ok(!ctx.alerts.some((event) => event.status === 'maybe'), 'no "maybe" alert first');
   assert.ok(ctx.alerts.some((event) => event.status === 'confirmed'));
+  const sent = ctx.world.requests.slice(before);
+  assert.ok(sent.includes('GET /u5/'), 'one profile check');
+  assert.equal(sent.filter((request) => request.startsWith('GET /api/v1/friendships/100/followers/')).length, 2, 'the read and one search, no second full read');
   assert.equal((await ctx.store.read('meta')).unseen, 1);
   await ctx.engine.markSeen();
   assert.equal((await ctx.store.read('meta')).unseen, 0);
@@ -150,6 +156,59 @@ test('a missing account that cannot be found is marked unavailable and rechecked
   await ctx.engine.tick({ maxJobs: 5 });
   const events = await feed(ctx.store);
   assert.equal(describeEvent(events[events.length - 1]), '@u3 is back (account available again)');
+});
+
+test('a friend\'s missing followers are settled at once: gone accounts, real unfollows and missed rows', async () => {
+  // Live 2026-12-17: three "maybe unfollowed" rows on a long friend list
+  // waited hours; two were deactivated accounts and one a real unfollow.
+  const ctx = await setup({ people: [{ id: '200', username: 'big_friend' }] });
+  ctx.world.lists = { '100:followers': ['1'], '100:following': ['2'], '200:followers': ids(10, 30), '200:following': ['3'] };
+  await ctx.engine.tick({ maxJobs: 10 });
+  ctx.world.lists['200:followers'] = ids(10, 30).filter((id) => !['11', '12', '13', '14'].includes(id));
+  ctx.world.profiles.u11 = false;
+  ctx.world.profiles.u12 = false;
+  ctx.world.profiles.u13 = { id: '13' };
+  ctx.world.profiles.u14 = { id: '14' };
+  // u14 still follows: the read missed it, the search finds it.
+  ctx.world.searchLists = { '200:followers': [...ctx.world.lists['200:followers'], '14'] };
+  ctx.clock.now += 2 * HOUR;
+  await ctx.engine.tick({ maxJobs: 10 });
+  const events = await feed(ctx.store);
+  const about = (id) => events.find((event) => event.account.id === id);
+  assert.equal(about('11').status, 'confirmed');
+  assert.equal(about('11').classification, 'unavailable');
+  assert.equal(describeEvent(about('11')), '@u11 deactivated or deleted their account (gone from @big_friend\'s followers)');
+  assert.equal(about('12').classification, 'unavailable');
+  assert.equal(describeEvent(about('13')), '@u13 unfollowed @big_friend');
+  assert.equal(about('13').status, 'confirmed');
+  assert.equal(about('14').status, 'dropped', 'a follower the read missed is not reported');
+  const meta = await ctx.store.read('meta');
+  assert.ok(meta.unavailable['11'] && meta.unavailable['12'], 'gone accounts are rechecked daily');
+  const lists = await ctx.store.read('lists');
+  assert.deepEqual(lists['200:followers'].maybe, {});
+  assert.ok(lists['200:followers'].baseline.members['14'], 'kept in the baseline');
+  assert.equal(lists['200:followers'].baseline.members['13'], undefined);
+  assert.ok(!ctx.alerts.some((event) => event.status === 'maybe'));
+});
+
+test('maybes left by an older version are settled on the next check, before the read', async () => {
+  const ctx = await setup();
+  ctx.world.lists = { '100:followers': ids(1, 4), '100:following': [] };
+  await ctx.engine.tick({ maxJobs: 5 });
+  // As 5.0.1 left it: a maybe waiting for the next whole read.
+  await ctx.store.transact(['lists', 'events'], ({ lists, events }) => {
+    lists['100:followers'].maybe['4'] = { eventId: 'old-maybe', since: ctx.clock.now };
+    events.items.push({ id: 'old-maybe', at: ctx.clock.now, type: 'follow', change: 'removed', status: 'maybe',
+      subject: { id: '100', username: 'owner_name', isOwner: true }, list: 'followers', account: { id: '4', username: 'u4' } });
+  });
+  ctx.world.lists['100:followers'] = ids(1, 3);
+  ctx.world.profiles.u4 = false;
+  ctx.clock.now += 16 * MINUTE;
+  await ctx.engine.tick({ maxJobs: 5 });
+  const [event] = (await feed(ctx.store)).filter((item) => item.id === 'old-maybe');
+  assert.equal(event.status, 'confirmed');
+  assert.equal(event.classification, 'unavailable');
+  assert.equal((await feed(ctx.store)).filter((item) => item.account?.id === '4').length, 1, 'no second event for the same account');
 });
 
 test('one friend failing never stops the others, and it retries in 15 minutes', async () => {

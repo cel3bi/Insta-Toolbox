@@ -7,6 +7,11 @@ import { describeError } from './errors.js';
 
 const MINUTE = 60_000;
 export const SNAPSHOT_EVENTS = 300;
+// Settings -> Alerts -> "Send a test notification", the same in every host.
+export const TEST_NOTIFICATION = Object.freeze({
+  title: 'Insta Toolbox Watch',
+  body: 'Test notification. Click it to open your feed.',
+});
 export const SNAPSHOT_LOG = 400;
 
 export function statusText(meta, now = Date.now()) {

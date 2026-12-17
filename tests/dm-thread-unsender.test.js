@@ -1477,7 +1477,7 @@ test('Tampermonkey entry point auto-updates from main and embeds the shared sour
   assert.match(metadata, /@sandbox\s+DOM/);
   assert.match(metadata, /@grant\s+GM_getTab/);
   assert.match(metadata, /@grant\s+GM_saveTab/);
-  assert.match(metadata, /@downloadURL\s+https:\/\/github\.com\/slaveofsolace\/Insta-Toolbox\/releases\/latest\/download\/insta-toolbox\.user\.js/);
+  assert.match(metadata, /@downloadURL\s+https:\/\/github\.com\/cel3bi\/Insta-Toolbox\/releases\/latest\/download\/insta-toolbox\.user\.js/);
   assert.doesNotMatch(metadata, /@require|@resource/);
   assert.equal(generated.startsWith(metadata), true);
   assert.ok(generated.includes(labelsSource.trim()), 'thread runner is embedded verbatim');
