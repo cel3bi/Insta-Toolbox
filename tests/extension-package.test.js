@@ -91,9 +91,9 @@ test('extension release archive is exact-inventory and cross-platform reproducib
 });
 
 test('public builds carry the author and complete MIT attribution', () => {
-  assert.equal(packageMetadata.author, 'slaveofsolace (https://github.com/slaveofsolace)');
-  assert.match(userscriptMetadata, /@author\s+@slaveofsolace/);
-  assert.match(license, /Copyright \(c\) 2026 slaveofsolace \(https:\/\/github\.com\/slaveofsolace\)/);
+  assert.equal(packageMetadata.author, 'cel3bi (https://github.com/cel3bi)');
+  assert.match(userscriptMetadata, /@author\s+@cel3bi/);
+  assert.match(license, /Copyright \(c\) 2026 cel3bi \(https:\/\/github\.com\/cel3bi\)/);
   assert.match(license, /Permission is hereby granted, free of charge/);
   assert.match(readme, /redistributed original or modified\s+copies/i);
   assert.match(readme, /keep the copyright and MIT license notice/i);

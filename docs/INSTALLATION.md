@@ -2,9 +2,9 @@
 
 ## Choose a version
 
-The current version is **5.0.2**. The install steps below use the release channel, which always serves the latest published release.
+The current version is **5.0.3**. The install steps below use the release channel, which always serves the latest published release.
 
-See [5.0.2 changes, checksums and validation](DEVELOPMENT_RELEASE.md). If Insta Toolbox is already installed, Tampermonkey offers **Update** instead of **Install**. Reload Instagram afterward.
+See [5.0.3 changes, checksums and validation](DEVELOPMENT_RELEASE.md). If Insta Toolbox is already installed, Tampermonkey offers **Update** instead of **Install**. Reload Instagram afterward.
 
 **The userscript and the desktop app are the active update channels.** The web/PWA package and the old Chrome extension are **On hold after 4.3.1**. Existing downloads and local data remain available.
 
@@ -35,7 +35,7 @@ Tampermonkey is the quickest way to put the toolbox on Instagram. The app runs W
 
 **You're done — enjoy! :)**
 
-Need help or found a bug? [Submit a ticket](https://slaveofsolace.com/work/contact/) or [open an issue](https://github.com/cel3bi/Insta-Toolbox/issues).
+Need help or found a bug? [Submit a ticket](https://cel3bi.com/contact/) or [open an issue](https://github.com/cel3bi/Insta-Toolbox/issues).
 
 Like my work?
 
@@ -63,7 +63,7 @@ Open the Tampermonkey dashboard, locate **Insta Toolbox**, and choose **Delete**
 
 [Watch](WATCH.md) and the app version of Live Like Me run in the Insta Toolbox app, in the tray, around the clock.
 
-1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-Setup-5.0.2.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-5.0.2-universal.dmg)**. Every file is on the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest).
+1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-Setup-5.0.3.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-5.0.3-universal.dmg)**. Every file is on the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest).
 2. Open it:
    - **Windows:** the installer is not code-signed. If Windows shows **Windows protected your PC**, choose **More info**, then **Run anyway**. It installs and opens by itself.
    - **macOS:** drag Insta Toolbox to Applications, then control-click it and choose **Open** the first time.
@@ -119,14 +119,14 @@ Download `SHA256SUMS.txt` from the same release as the package: the [latest rele
 ### Windows PowerShell
 
 ```powershell
-Get-FileHash .\Insta-Toolbox-Setup-5.0.2.exe -Algorithm SHA256
+Get-FileHash .\Insta-Toolbox-Setup-5.0.3.exe -Algorithm SHA256
 Get-FileHash .\Insta-Toolbox-Extension-4.3.1.zip -Algorithm SHA256
 ```
 
 ### macOS or Linux
 
 ```sh
-shasum -a 256 Insta-Toolbox-5.0.2-universal.dmg
+shasum -a 256 Insta-Toolbox-5.0.3-universal.dmg
 shasum -a 256 insta-toolbox-web-4.3.1.zip
 ```
 
@@ -176,6 +176,8 @@ Read the reason shown in the active tool. Challenge, rate-limit, wrong-thread, c
 
 ## Acceptance and support
 
+Version 5.0.3 renames the author to cel3bi.
+
 Version 5.0.2 settles Watch's maybes in the same check, shows deactivated accounts as such, and opens the app from its notifications.
 
 Version 5.0.1 keeps Watch's hourly request limit across restarts.
@@ -207,6 +209,8 @@ private history storage. The 500-entry display/export limit is not a global
 physical-storage cap. Identity, author and stable installation URLs remain
 unchanged.
 
+- [5.0.3 acceptance](acceptance/5.0.3.md)
+- [5.0.3 compatibility](compatibility/5.0.3.md)
 - [5.0.2 acceptance](acceptance/5.0.2.md)
 - [5.0.2 compatibility](compatibility/5.0.2.md)
 - [5.0.1 acceptance](acceptance/5.0.1.md)

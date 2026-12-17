@@ -665,7 +665,7 @@ function assertScenario(metrics, scenario) {
       href: 'https://github.com/cel3bi',
       rel: 'noopener noreferrer',
       target: '_blank',
-      text: 'created by @slaveofsolace',
+      text: 'created by @cel3bi',
     }, `${scenario.id}: creator credit changed`);
     assert.deepEqual(metrics.statusSemantics, { atomic: 'true', live: 'polite' }, `${scenario.id}: live status semantics changed`);
     assert.ok(metrics.panelAreaShare <= 0.86, `${scenario.id}: panel consumes too much viewport area`);

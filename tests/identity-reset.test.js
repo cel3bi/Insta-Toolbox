@@ -28,17 +28,17 @@ const extensionDomSources = await Promise.all([
   'extension/overlay/views/workspace.js',
 ].map(read));
 
-test('all public surfaces share the 5.0.2 Insta Toolbox identity', () => {
+test('all public surfaces share the 5.0.3 Insta Toolbox identity', () => {
   assert.equal(packageMetadata.name, 'insta-toolbox');
-  assert.equal(packageMetadata.version, '5.0.2');
+  assert.equal(packageMetadata.version, '5.0.3');
   assert.equal(packageMetadata.build.productName, 'Insta Toolbox');
   assert.equal(packageMetadata.build.appId, 'com.slaveofsolace.instatoolbox');
   assert.equal(extensionManifest.name, 'Insta Toolbox');
   assert.equal(extensionManifest.version, packageMetadata.version);
   assert.equal(webManifest.name, 'Insta Toolbox');
   assert.match(userscriptMetadata, /@name\s+Insta Toolbox/);
-  assert.match(userscriptMetadata, /@version\s+5\.0\.2\s*$/m);
-  assert.match(serviceWorker, /const CACHE_NAME = 'insta-toolbox-v502'/);
+  assert.match(userscriptMetadata, /@version\s+5\.0\.3\s*$/m);
+  assert.match(serviceWorker, /const CACHE_NAME = 'insta-toolbox-v503'/);
 });
 
 test('v3 uses a clean protocol and storage namespace without reading v2 keys', () => {
@@ -57,7 +57,7 @@ test('Tampermonkey metadata uses the stable release channel', () => {
   const stableUrl = 'https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js';
   assert.match(userscriptMetadata, new RegExp(`@downloadURL\\s+${stableUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}`));
   assert.match(userscriptMetadata, new RegExp(`@updateURL\\s+${stableUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}`));
-  assert.match(generatedUserscript, /@version\s+5\.0\.2\s*$/m);
+  assert.match(generatedUserscript, /@version\s+5\.0\.3\s*$/m);
   assert.match(readme, /releases\/latest\/download\/insta-toolbox\.user\.js/);
 });
 

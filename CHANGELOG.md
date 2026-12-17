@@ -2,6 +2,13 @@
 
 This project uses [Semantic Versioning](https://semver.org/).
 
+## 5.0.3 - 2026-12-17
+
+- The author is now cel3bi (formerly slaveofsolace): the package and
+  userscript author, the licence, the toolbox credit line and the support
+  link. The app ID and the userscript namespace are unchanged, so installs
+  update in place.
+
 ## 5.0.2 - 2026-12-17
 
 - Watch settles someone missing from a list in the same check, with a

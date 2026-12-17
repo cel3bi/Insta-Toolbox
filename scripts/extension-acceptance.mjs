@@ -404,7 +404,7 @@ async function acceptOverlayAccessibility(webContents, baseUrl) {
     target: metrics.credit.target,
     rel: metrics.credit.rel,
   }, {
-    text: 'created by @slaveofsolace',
+    text: 'created by @cel3bi',
     href: 'https://github.com/cel3bi',
     target: '_blank',
     rel: 'noopener noreferrer',
@@ -2334,7 +2334,7 @@ async function acceptUserscriptToolbox(webContents, baseUrl) {
     'Resize Insta Toolbox from the lower-right corner; use arrow keys for precise sizing',
   ]);
   assert.equal(initial.header, 'Insta Toolbox');
-  assert.equal(initial.credit, 'created by @slaveofsolace');
+  assert.equal(initial.credit, 'created by @cel3bi');
   assert.equal(initial.liveRegions, 1);
   assert.equal(initial.hasGlobalUnlock, false);
   assert.equal(initial.ambientLiveControls, 0);

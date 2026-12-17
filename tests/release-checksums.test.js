@@ -48,7 +48,7 @@ test('package and download docs keep the 4.3.1 downloads, the app release and th
     assert.match(document, /01-allow-user-scripts\.png/);
     assert.match(document, /02-install-userscript\.png/);
     assert.match(document, /03-open-toolbox\.png/);
-    assert.match(document, /https:\/\/slaveofsolace\.com\/work\/contact\//);
+    assert.match(document, /https:\/\/cel3bi\.com\/contact\//);
     assert.match(document, /https:\/\/github\.com\/cel3bi\/Insta-Toolbox\/issues/);
     assert.match(document, /https:\/\/www\.buymeacoffee\.com\/slaveofsolace/);
     assert.doesNotMatch(document, /media\/install\/[^)]+\.svg/);
