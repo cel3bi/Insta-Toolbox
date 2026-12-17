@@ -525,7 +525,7 @@
               <ul class="insta-toolbox-list insta-toolbox-list--compact" data-insta-toolbox-role="batch-results"></ul>
             </div>
             <div class="insta-toolbox-operational-status" role="status" aria-live="polite" aria-atomic="true" data-insta-toolbox-role="status" data-tone="neutral" hidden><strong data-insta-toolbox-role="status-lead">Note.</strong> <span class="insta-toolbox-status-message" data-insta-toolbox-role="status-text"></span></div>
-            <footer class="insta-toolbox-credit"><a class="insta-toolbox-credit-link" href="https://github.com/cel3bi" target="_blank" rel="noopener noreferrer">created by @slaveofsolace</a></footer>
+            <footer class="insta-toolbox-credit"><a class="insta-toolbox-credit-link" href="https://github.com/cel3bi" target="_blank" rel="noopener noreferrer">created by @cel3bi</a></footer>
           </div>
         </div>
         <button class="insta-toolbox-resize-handle insta-toolbox-resize-handle--start" type="button" data-insta-toolbox-role="resize-handle-start" aria-label="Resize Insta Toolbox from the lower-left corner; use arrow keys for precise sizing" title="Drag to resize · Arrow keys resize"></button>

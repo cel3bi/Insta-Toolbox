@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-09-16T23:17:20.777Z",
+  "capturedAt": "2026-12-17T15:23:37.760Z",
   "platform": "win32",
-  "builtExtensionVersion": "4.0.0",
+  "builtExtensionVersion": "5.0.2",
   "screenshots": [
     {
       "id": "settings-customization",
-      "sha256": "4f261b6726e8b092688cfb68b8ba7708672e612f48ce9d7468ec6b44c1ab6b76",
+      "sha256": "d64a9c60eb27e4d12fd8e3101b11e6e441977c1942dced8b949d7a5e1eaf8e1b",
       "scenario": {
         "after": "open-settings",
         "captureListType": null,
@@ -75,10 +75,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -172,7 +172,7 @@
               "color": "rgb(29, 33, 27)",
               "textContrast": 16.334644094488393,
               "textFillColor": "rgb(29, 33, 27)",
-              "text": "Settings Saved in this browser. Appearance ThemeMatch InstagramLightDark DensityComfortableCompact Opacity88% BlurOffSoftStrong Launcher sizeStandardLarge Reset layout More appearance options AccentRoseVioletBlue Dock sideRightLeft Size presetsCompactTallWidestandard · 460px Drag the IT button or panel. Resize from either lower corner, or focus a handle and use arrow keys. Show or hide: Alt + Shift + I. Reset appearance Cleanup defaults MessagesAll sent messagesNewest NOldest N Message count Remove my reactions afterwardUnavailable until reaction ownership and removal can be verified. Show run summary Execution Run inForegroundBackground — unavailableBackground recovery is not verified. Keep the conversation open. Managed tabsManaged inbox workers are not available yet. SchedulingOne action at a time Completion notificationsNotifications are not supported by this build. Data and troubleshooting 2 bytes stored locally Export local dataExport diagnosticsClear history Version 4.0.0 Delete local data History and data deletion need a cross-tab idle check. For now, use Chrome's extension storage controls after closing Instagram tabs. Advanced controls",
+              "text": "Settings Saved in this browser. Appearance ThemeMatch InstagramLightDark DensityComfortableCompact Opacity88% BlurOffSoftStrong Launcher sizeStandardLarge Reset layout More appearance options AccentRoseVioletBlue Dock sideRightLeft Size presetsCompactTallWidestandard · 460px Drag the IT button or panel. Resize from either lower corner, or focus a handle and use arrow keys. Show or hide: Alt + Shift + I. Reset appearance Cleanup defaults MessagesAll sent messagesNewest NOldest N Message count Remove my reactions afterwardUnavailable until reaction ownership and removal can be verified. Show run summary Execution Run inForegroundBackground — unavailableBackground recovery is not verified. Keep the conversation open. Managed tabsManaged inbox workers are not available yet. SchedulingOne action at a time Completion notificationsNotifications are not supported by this build. Data and troubleshooting 2 bytes stored locally Export local dataExport diagnosticsClear history Version 5.0.2 Delete local data History and data deletion need a cross-tab idle check. For now, use Chrome's extension storage controls after closing Instagram tabs. Advanced controls",
               "tone": null,
               "visible": true
             },
@@ -247,7 +247,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -405,7 +405,7 @@
     },
     {
       "id": "toolbox-floating-translucent",
-      "sha256": "68a2b793b3965f611d2f2e37d0ae949363df505d5d878f0c9c07b01ca850a9cf",
+      "sha256": "0a27ba217f5ed204a91476cf2a97b18107d82bea4bc2bffdc6917d228cde1b39",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -471,10 +471,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "left",
@@ -639,7 +639,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -697,7 +697,7 @@
     },
     {
       "id": "profile-not-following-no-match",
-      "sha256": "5420ca1811bff239eb54109b298edd14e99c03702c9c08538b6cdb8c63098f35",
+      "sha256": "76681c181898b0cbdab1e91de92961b9d7e968a06e578604f3dbe48606498092",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -740,10 +740,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -851,7 +851,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -916,7 +916,7 @@
     },
     {
       "id": "profile-following-queue-match",
-      "sha256": "22cbbede6ef20c4412a354431aa2611380deb78e78572f2a8335086302f73383",
+      "sha256": "0f2ca3a2b10849c021c97616bcc5787a466cbecfe0fb5fb143800d84ca4b08e8",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -959,10 +959,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -1070,7 +1070,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -1135,7 +1135,7 @@
     },
     {
       "id": "profile-ambiguous-safe-stop",
-      "sha256": "7c92f78398152dfeab0cd1cd19634c0b7fa25de2a215efaf649c23c77ee66d09",
+      "sha256": "cff16a3276bd51406f2ecb10233525d95309b5f3909322a5e9d8a0fa66f63fe5",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -1177,10 +1177,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -1288,7 +1288,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -1353,7 +1353,7 @@
     },
     {
       "id": "followers-first-capture",
-      "sha256": "13064f9adb3e6b7f72e30bf3fb07724941d4721208d671f8ee77f38db3d8d17d",
+      "sha256": "1dd605d9f4067afff038d75720341077039ef5ab8789da04d21634cd16bdc38b",
       "scenario": {
         "after": "capture-visible",
         "captureListType": "followers",
@@ -1409,10 +1409,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -1565,7 +1565,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 872,
@@ -1685,7 +1685,7 @@
     },
     {
       "id": "following-repeated-capture",
-      "sha256": "9b19d2fde17e0fe0b4cc1fd562bedeefd3b553a71aa6d69b36bd1ee12d5df532",
+      "sha256": "647eb7a25d080a2d4b8129054dfebbc24e4605493f7b454bc95a8f7e0bf23edc",
       "scenario": {
         "after": "capture-visible",
         "captureListType": "following",
@@ -1741,10 +1741,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -1897,7 +1897,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 872,
@@ -2017,7 +2017,7 @@
     },
     {
       "id": "checker-filtered-results",
-      "sha256": "3ea2c5a49538ce32f814be178c9e7c117abe5e38671296971bf5a445f557c1db",
+      "sha256": "0e3d35f1465cdf00a563a487b9bc1494ac22c838c65b4fddf549103d9e471347",
       "scenario": {
         "after": "filter-checker-results",
         "captureListType": null,
@@ -2074,10 +2074,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -2233,7 +2233,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -2346,7 +2346,7 @@
     },
     {
       "id": "checker-authenticated-read",
-      "sha256": "b312b81e127b139ed2ddc4d7b62bce1fbd5051c27f25147ed9fa79e39029a9d3",
+      "sha256": "c40af5f49be387a2222fe6962a7fd49bc1f1c191b93de38e16632403f035d88d",
       "scenario": {
         "after": "check-account-relationships",
         "captureListType": null,
@@ -2423,10 +2423,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -2634,7 +2634,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -2747,7 +2747,7 @@
     },
     {
       "id": "queue-action-first",
-      "sha256": "944cfed69e2faf0ee19d4ed9372f3eadb589057af97385773cca891ca08cfa4f",
+      "sha256": "efb87ba3bef2e80f8e697cf44cc5687c46409f7a48465be76e5e9f119687ca40",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -2806,10 +2806,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -2966,7 +2966,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -3054,7 +3054,7 @@
     },
     {
       "id": "queue-exact-target-review",
-      "sha256": "944cfed69e2faf0ee19d4ed9372f3eadb589057af97385773cca891ca08cfa4f",
+      "sha256": "efb87ba3bef2e80f8e697cf44cc5687c46409f7a48465be76e5e9f119687ca40",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -3114,10 +3114,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -3278,7 +3278,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -3417,10 +3417,10 @@
           "collision": "active",
           "collisionPlacement": "safe",
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -3501,7 +3501,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": {
             "bottom": 886,
             "height": 67,
@@ -3527,7 +3527,7 @@
     },
     {
       "id": "queue-compatible-source-options",
-      "sha256": "944cfed69e2faf0ee19d4ed9372f3eadb589057af97385773cca891ca08cfa4f",
+      "sha256": "efb87ba3bef2e80f8e697cf44cc5687c46409f7a48465be76e5e9f119687ca40",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -3583,10 +3583,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -3730,7 +3730,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -3825,7 +3825,7 @@
     },
     {
       "id": "messages-evidence-only",
-      "sha256": "029a98d7b96bfb6a60cb6dddfbe02cb89fa71b05e498f1c47be0b218ac9e58a5",
+      "sha256": "f96f63da77fc42effcd6f6e70ae23d67538bf1cbc9c35fe3ec55473105e350ab",
       "scenario": {
         "after": "inspect-messages",
         "captureListType": null,
@@ -3879,10 +3879,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1440,
           "dock": "left",
@@ -4037,7 +4037,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 177.984375,
@@ -4122,7 +4122,7 @@
     },
     {
       "id": "messages-permanent-primary",
-      "sha256": "862763b47cd2bff9bbd2717c5ef795195710fe925e961b9e1a228c602d4641d9",
+      "sha256": "10aa399eedbeaa0d3c14bd3b202f39ce94ed974b63afbe5061b6c20e96bce8a1",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -4173,10 +4173,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1440,
           "dock": "left",
@@ -4321,7 +4321,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 237.578125,
@@ -4406,7 +4406,7 @@
     },
     {
       "id": "messages-thread-bound-primary",
-      "sha256": "862763b47cd2bff9bbd2717c5ef795195710fe925e961b9e1a228c602d4641d9",
+      "sha256": "10aa399eedbeaa0d3c14bd3b202f39ce94ed974b63afbe5061b6c20e96bce8a1",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -4453,10 +4453,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1440,
           "dock": "left",
@@ -4597,7 +4597,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 237.578125,
@@ -4724,10 +4724,10 @@
           "collision": "active",
           "collisionPlacement": "safe",
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1440,
           "dock": "right",
@@ -4808,7 +4808,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": {
             "bottom": 886,
             "height": 67,
@@ -4834,7 +4834,7 @@
     },
     {
       "id": "workspace-unpaired",
-      "sha256": "c9bc027fb251693fd196faea09d1c999bda93e391a9ea552c91b2eed048d65ac",
+      "sha256": "ae92d0dda41f57bfe4302467d0c5c4c856bf4ae980bd1166c20f13d13e03276e",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -4888,10 +4888,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -5045,7 +5045,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -5103,7 +5103,7 @@
     },
     {
       "id": "workspace-read-only",
-      "sha256": "229cfe42062c497ff4feb562e9b90c96b396cfdf3df6dfaa24e49d32438eee7a",
+      "sha256": "2d206085579147704c9d131d430e82dc44889776654d583d8f0eeec6cba51840",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -5151,10 +5151,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -5294,7 +5294,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -5352,7 +5352,7 @@
     },
     {
       "id": "workspace-action-permission",
-      "sha256": "06a0c415e97267cb25175a3ad1c6b596aed2e518909d8ff5210cf07a98b3b6be",
+      "sha256": "9e97d519fa769fd55709b95b83afb8865fff4bbfdb21e740e474f01602943db3",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -5400,10 +5400,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -5543,7 +5543,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -5647,10 +5647,10 @@
           "collision": "active",
           "collisionPlacement": "safe",
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -5744,7 +5744,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": {
             "bottom": 886,
             "height": 67,
@@ -5770,7 +5770,7 @@
     },
     {
       "id": "session-expired",
-      "sha256": "efe55b0414d15c1f29d64b80e22f00056584d2d1fe921f3ebb0f7aadf7ef7bac",
+      "sha256": "78b47b998c6cf1c729d8f27a95d46be947be42eb03013c2de958be6e129effcd",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -5811,10 +5811,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -5922,7 +5922,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -5980,7 +5980,7 @@
     },
     {
       "id": "session-challenge",
-      "sha256": "35b70856cfe6ab27872ea4487ab92a3b4a1a50192264da8f24528366c55fbd73",
+      "sha256": "2fa252181ce8d012469c5d8813a3a67761e5348ddaaf5a4876aa2505e52549aa",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -6021,10 +6021,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -6132,7 +6132,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -6190,7 +6190,7 @@
     },
     {
       "id": "session-rate-limited",
-      "sha256": "99b9703a7dbc81f34138a967563a6dbff2d8c5e72f0161b3b827c07cb2e9566e",
+      "sha256": "a56909f5f00062cdecf9900c3e73f044b4ba41084cc0c0895bc3036552a83c9a",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -6231,10 +6231,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -6342,7 +6342,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -6400,7 +6400,7 @@
     },
     {
       "id": "profile-dark-desktop",
-      "sha256": "c225048b71ecd8cfdb233d7c470a98faca626c3185f024eb87fc9470c8d93402",
+      "sha256": "f60b1ea2cfa1b11d17aab4d070dc7bc9d32242707cd246fcef28cbd5a0c8ec2d",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -6433,10 +6433,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -6528,7 +6528,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -6593,7 +6593,7 @@
     },
     {
       "id": "queue-dark-desktop",
-      "sha256": "84b71b13bb082889382b9805d0f6cc5b5c175214440dda5a383b102ff5befe9b",
+      "sha256": "af0a924b6a72923f6431d8e7f9a28668a8c50251b2687448d84b2f6d6ae0b5f8",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -6626,10 +6626,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -6721,7 +6721,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -6816,7 +6816,7 @@
     },
     {
       "id": "profile-short-laptop",
-      "sha256": "475a87796d020a5f6225c938d4cf82f8c926ce57c9741411a665a6ddb91a8db6",
+      "sha256": "ad6b58d8f0999d32fc525e67be1778a2b3e5c8103cf03c9dbe5a1f889ccd2181",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -6849,10 +6849,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1265,
           "dock": "left",
@@ -6944,7 +6944,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -7009,7 +7009,7 @@
     },
     {
       "id": "queue-short-laptop-dark",
-      "sha256": "77ed972047eb37f4edfc37b55d230b1f6700a1740ea58ec880d43f6b9630c74c",
+      "sha256": "2cc8b58bd0c2111bf9d6228ef70350272c30e6697bb9b92c6de5ff0ff46e8904",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -7042,10 +7042,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1265,
           "dock": "left",
@@ -7137,7 +7137,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -7232,7 +7232,7 @@
     },
     {
       "id": "profile-narrow-tablet",
-      "sha256": "1a34c167b8dc56467ea487adfb4dffc1538d4f32e5577984afb50b25098f9e40",
+      "sha256": "0a0bc9367bc067c54490c29df1a81e3e72e142af9f4aff8c65c091a900ba7387",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -7265,10 +7265,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 820,
           "dock": "right",
@@ -7360,7 +7360,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 117,
@@ -7420,7 +7420,7 @@
     },
     {
       "id": "messages-narrow-tablet-dark",
-      "sha256": "2832d75fd25a6d25a283152e45b8503a9effb66ca57d0f4de1c1fe55ce8a6984",
+      "sha256": "9d351f1e3e2d36c4837746a584e3bc250832a37a7fc24c60717896cc0b2d46c1",
       "scenario": {
         "after": "inspect-messages",
         "captureListType": null,
@@ -7453,10 +7453,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 820,
           "dock": "right",
@@ -7548,7 +7548,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 177.984375,
@@ -7628,7 +7628,7 @@
     },
     {
       "id": "messages-confirmation-open-narrow",
-      "sha256": "98103a7406acccd5db3f493a6378d2f409d5cd13d57e8207e4c66766360878ef",
+      "sha256": "3496875454b8b6338537a41a1a92e17af7115f0439e69f6a8c59f8f49dd872ef",
       "scenario": {
         "after": "open-dm-confirmation",
         "captureListType": null,
@@ -7762,10 +7762,10 @@
             "unsent": 0
           },
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 820,
           "dock": "right",
@@ -7960,7 +7960,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 237.578125,
@@ -8050,7 +8050,7 @@
     },
     {
       "id": "profile-mobile-portrait",
-      "sha256": "c6cfba88b492fc207ad75d8bc0c715b0307c0fff668bac19b25ed175eb54d547",
+      "sha256": "7bd3cd03467bb7b298ceea8acf166924237fa667cfe576b52a26da55a1206660",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -8083,10 +8083,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 390,
           "dock": "right",
@@ -8178,7 +8178,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61,
@@ -8238,7 +8238,7 @@
     },
     {
       "id": "queue-mobile-portrait-dark",
-      "sha256": "2f8d1ceebf345043c7951837efc8dfc43eedb1541f2f9b72805711e5ea85b4d7",
+      "sha256": "c17fa89c14d036243e381b610f4938064fc4035a327c5269ef1750acabf0dec6",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -8271,10 +8271,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 390,
           "dock": "right",
@@ -8366,7 +8366,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61,
@@ -8456,7 +8456,7 @@
     },
     {
       "id": "profile-mobile-landscape",
-      "sha256": "95807f82b8eb9d1db044f26914adbad3cba364e0a15dcaaa7db7f4366148db26",
+      "sha256": "5d2c446346b2f8ca16af7ab8c2b46d93de08a8acf0f8fc33d2485c6fba3ee935",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -8489,10 +8489,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 829,
           "dock": "left",
@@ -8584,7 +8584,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -8644,7 +8644,7 @@
     },
     {
       "id": "queue-mobile-landscape-dark",
-      "sha256": "757c5e61cf670fc5e814fd8ed46c40902be52520053120e236d079661026b9d7",
+      "sha256": "4464998d8488324d847379c9248abcbc11722bd77d045a0174ba3826632c2321",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -8677,10 +8677,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 829,
           "dock": "left",
@@ -8772,7 +8772,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -8862,7 +8862,7 @@
     },
     {
       "id": "profile-zoom-200-light",
-      "sha256": "513cd6dec8e499b411520add60dc266cbcb2eb59dcbd87a06be22b38113b79fa",
+      "sha256": "61fea188da5a7cf2245c1ce2ca10f3c4c9862912cd26748172c73985c5c438cc",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -8895,10 +8895,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 712,
           "dock": "right",
@@ -8990,7 +8990,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61.5,
@@ -9050,7 +9050,7 @@
     },
     {
       "id": "profile-zoom-200-dark",
-      "sha256": "8ca9c44985be01f34bae104807a76a9b5e8ca8135d37a273e5d897da663c4ac3",
+      "sha256": "e3795cbe16cd4c2888226748d127054497de6c34c7b84671f65ce27d071741ea",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -9083,10 +9083,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 712,
           "dock": "right",
@@ -9178,7 +9178,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61.5,
@@ -9238,7 +9238,7 @@
     },
     {
       "id": "queue-zoom-200-light",
-      "sha256": "c75d50be9ee79733124168b5700a300e4dbfe3e0685ad0193b8eb9506f9eb0cd",
+      "sha256": "af1d67e38c82f3de9f0e3030b8d1456153bbca1f59c284ea0c49b8e14239b5f8",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -9271,10 +9271,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 712,
           "dock": "right",
@@ -9366,7 +9366,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61.5,
@@ -9456,7 +9456,7 @@
     },
     {
       "id": "queue-zoom-200-dark",
-      "sha256": "1226522ef81f5b41433370e4c32f97e84ec67be27247274c8bbbbb62ea4e4227",
+      "sha256": "7a49ddd02addd399a11baa2e30762512a2c405dd047dae000a438dfe379f6bf9",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -9496,10 +9496,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 712,
           "dock": "right",
@@ -9611,7 +9611,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61.5,
@@ -9701,7 +9701,7 @@
     },
     {
       "id": "messages-confirmation-open-zoom-200",
-      "sha256": "d60619e1b95638def34a1212b372db627520aa1f7225303f4f2d1d628faf21e8",
+      "sha256": "a2670f0ccfc8649ec43584e1eb0c12ae59fbeecbb75e8a3acb49379d42fc26a7",
       "scenario": {
         "after": "open-dm-confirmation",
         "captureListType": null,
@@ -9835,10 +9835,10 @@
             "unsent": 0
           },
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 720,
           "dock": "left",
@@ -10033,7 +10033,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "dark",
@@ -10116,7 +10116,7 @@
     },
     {
       "id": "profile-forced-colors",
-      "sha256": "303394d20323d826cb127e798e22b0f224975a8b06c6f4c374ea27f5c37bd072",
+      "sha256": "6d4d3185e54f767059dcb742bf20a0d28f4c4adcff875f4e43abc88bea85f2fd",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -10149,10 +10149,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -10244,7 +10244,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -10309,7 +10309,7 @@
     },
     {
       "id": "queue-forced-colors",
-      "sha256": "7c14c44b532d84ccc9dcb921c852d8f42029f95a80ff652a58e1a4486f0b7d8d",
+      "sha256": "483e4521ae7816671990ac51aa3bf7145d529bfd1c537ac807691ee51a908d09",
       "scenario": {
         "after": null,
         "captureListType": null,
@@ -10342,10 +10342,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -10437,7 +10437,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -10573,10 +10573,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -10654,7 +10654,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 91,
@@ -10712,10 +10712,10 @@
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 390,
           "dock": "right",
@@ -10772,7 +10772,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": {
             "bottom": 61,
@@ -10797,7 +10797,7 @@
     },
     {
       "id": "queue-run-review",
-      "sha256": "09b8d3ef722290c1075889f3f535e34bc0e10539d5608b94094f213d9b1a3da6",
+      "sha256": "5be507e87357e63f62132a176f37faf2886291b6ad9bbb7008eb876a83915947",
       "scenario": {
         "after": "bot-review",
         "captureListType": null,
@@ -10862,17 +10862,17 @@
           }
         ],
         "metrics": {
-          "activeElementSection": null,
+          "activeElementSection": "queue",
           "adaptiveDock": null,
           "adaptiveWidth": null,
           "bodyWidth": 1425,
           "collision": "inactive",
           "collisionPlacement": null,
           "credit": {
-            "href": "https://github.com/slaveofsolace",
+            "href": "https://github.com/cel3bi",
             "rel": "noopener noreferrer",
             "target": "_blank",
-            "text": "created by @slaveofsolace"
+            "text": "created by @cel3bi"
           },
           "documentWidth": 1425,
           "dock": "right",
@@ -11080,7 +11080,7 @@
             "atomic": "true",
             "live": "polite"
           },
-          "workspaceExtensionVersion": "4.0.0",
+          "workspaceExtensionVersion": "5.0.2",
           "strip": null,
           "target": null,
           "theme": "light",
@@ -11173,13 +11173,13 @@
     }
   ],
   "performance": {
-    "collapsedTaskMs": 5.222999999999999,
-    "openTaskMs": 2.921,
+    "collapsedTaskMs": 4.558999999999999,
+    "openTaskMs": 3.4209999999999985,
     "queue": {
-      "durationMs": 25.699999999254942,
+      "durationMs": 28.399999976158142,
       "renderedItems": 1,
       "totalOverlayNodes": 323
     },
-    "routeTransitionMs": 91.10000000149012
+    "routeTransitionMs": 84.39999997615814
   }
 }

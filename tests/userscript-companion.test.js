@@ -100,7 +100,7 @@ test('Presence follows only an exact observed profile row', () => {
 
 test('each mutation uses one exact transient capability without a global unlock', () => {
   assert.match(source, /<h1>Insta Toolbox<\/h1>/);
-  assert.match(source, /created by @slaveofsolace/);
+  assert.match(source, /created by @cel3bi/);
   assert.doesNotMatch(source, /Userscript mode · local controls/);
   assert.doesNotMatch(source, /data-role="live-actions"|live actions locked/);
   assert.match(shell, /RUN_CAPABILITY_MS = 20 \* 60 \* 1_000/);

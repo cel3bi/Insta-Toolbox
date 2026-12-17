@@ -1,6 +1,6 @@
-# Insta Toolbox 5.0.2
+# Insta Toolbox 5.0.3
 
-Version **5.0.2** follows 5.0.1. The userscript and the desktop app are the
+Version **5.0.3** follows 5.0.2. The userscript and the desktop app are the
 release channels. The web/PWA package stays on hold at
 [4.3.1](https://github.com/cel3bi/Insta-Toolbox/releases/tag/v4.3.1). The
 Chrome extension stays in the repository as an advanced, unreleased build.
@@ -15,16 +15,23 @@ Tampermonkey:
 
 The Insta Toolbox app:
 
-1. Open the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.0.2.exe` for Windows, or `Insta-Toolbox-5.0.2-universal.dmg` for macOS. An installed 5.0.0 or 5.0.1 app updates itself.
+1. Open the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.0.3.exe` for Windows, or `Insta-Toolbox-5.0.3-universal.dmg` for macOS. An installed 5.0.x app updates itself.
 2. Check its SHA-256 against `SHA256SUMS.txt` from the same release.
 3. Open it and follow Watch setup in the app. See [installation](INSTALLATION.md#insta-toolbox-app).
 
 The release's `SHA256SUMS.txt` lists the SHA-256 of every published file.
 Tampermonkey checks the stable release URL for updates, and the app checks the
-latest release. The userscript keeps its identity and author; from 5.0.2 its
-update URLs name the repository's current address, `cel3bi/Insta-Toolbox`.
+latest release. The userscript keeps its identity; from 5.0.2 its update URLs
+name the repository's current address, `cel3bi/Insta-Toolbox`, and from 5.0.3
+its author is cel3bi.
 
-## Changes since 5.0.1
+## Changes since 5.0.2
+
+- **cel3bi:** the author name, the toolbox credit line, the licence and the
+  support link say cel3bi. The app ID and the userscript namespace are
+  unchanged, so both update in place.
+
+## Changes in 5.0.2
 
 - **Deactivated isn't unfollowed:** someone missing from a list is checked in
   the same check, with a profile lookup and a search of that list. A missing
@@ -111,8 +118,8 @@ update URLs name the repository's current address, `cel3bi/Insta-Toolbox`.
   account.
 - **DM Unsend:** recognizes your messages in Instagram's current layout.
 
-See the [changelog](../CHANGELOG.md), [5.0.2 acceptance](acceptance/5.0.2.md)
-and [5.0.2 compatibility](compatibility/5.0.2.md).
+See the [changelog](../CHANGELOG.md), [5.0.3 acceptance](acceptance/5.0.3.md)
+and [5.0.3 compatibility](compatibility/5.0.3.md).
 
 ## Verification
 

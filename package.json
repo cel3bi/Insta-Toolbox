@@ -1,11 +1,11 @@
 {
   "name": "insta-toolbox",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "private": true,
   "type": "module",
   "main": "desktop/main.mjs",
   "description": "Drop a local toolbox into Instagram—check mutuals, review follow/unfollow targets, and clean up sent DMs with Tampermonkey, Chrome, desktop, or PWA.",
-  "author": "slaveofsolace (https://github.com/slaveofsolace)",
+  "author": "cel3bi (https://github.com/cel3bi)",
   "repository": {
     "type": "git",
     "url": "https://github.com/cel3bi/Insta-Toolbox.git"

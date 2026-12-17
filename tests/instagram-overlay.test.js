@@ -72,7 +72,7 @@ test('Instagram loads the inspector before the visible sidecar', () => {
     'overlay/views/workspace.js',
     'instagram-overlay.js',
   ]);
-  assert.equal(manifest.version, '5.0.2');
+  assert.equal(manifest.version, '5.0.3');
 });
 
 test('sidecar migrates the visible capture and manual queue workflow', () => {
@@ -112,7 +112,7 @@ test('sidecar exposes every tool family and accessibility controls', () => {
   assert.match(overlay, /<h1 data-insta-toolbox-role="view-title">Insta Toolbox<\/h1>/);
   assert.match(overlay, /class="insta-toolbox-launcher-mark" aria-hidden="true">IT<\/span>/);
   assert.match(overlay, /class="insta-toolbox-credit"/);
-  assert.match(overlay, /href="https:\/\/github\.com\/cel3bi" target="_blank" rel="noopener noreferrer">created by @slaveofsolace<\/a>/);
+  assert.match(overlay, /href="https:\/\/github\.com\/cel3bi" target="_blank" rel="noopener noreferrer">created by @cel3bi<\/a>/);
   assert.doesNotMatch(overlay, /data-insta-toolbox-role="view-context"/);
   assert.doesNotMatch(overlay, /data-insta-toolbox-role="view-subtitle"/);
   assert.doesNotMatch(overlay, />Local only</);

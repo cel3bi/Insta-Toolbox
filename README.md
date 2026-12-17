@@ -2,7 +2,7 @@
 
 ### Latest version:
 
-**Version 5.0.2** tells deactivated accounts apart from unfollows at once, opens the app from its notifications, and adds feed search and follow-back lists. **5.0** adds the **Insta Toolbox app** for Windows and macOS: **Watch** (replaces Friend Watch) and **Live Like Me**, running in the tray around the clock. Tampermonkey keeps Mutual Checker, Presence and DM Unsend. Read its [changes, checksums and validation](docs/DEVELOPMENT_RELEASE.md).
+**Version 5.0.3** is by **cel3bi** (formerly slaveofsolace). **5.0.2** tells deactivated accounts apart from unfollows at once, opens the app from its notifications, and adds feed search and follow-back lists. **5.0** adds the **Insta Toolbox app** for Windows and macOS: **Watch** (replaces Friend Watch) and **Live Like Me**, running in the tray around the clock. Tampermonkey keeps Mutual Checker, Presence and DM Unsend. Read its [changes, checksums and validation](docs/DEVELOPMENT_RELEASE.md).
 
 **Tool highlights:**
 - DM unsend and Mass DM unsend (Ghost mode)
@@ -23,7 +23,7 @@ There are two parts. Use either or both:
 
 ### Insta Toolbox app
 
-1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-Setup-5.0.2.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-5.0.2-universal.dmg)**.
+1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-Setup-5.0.3.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-5.0.3-universal.dmg)**.
 
 2. Open it.
    - **Windows:** if you see **Windows protected your PC**, choose **More info**, then **Run anyway**. It installs and opens by itself.
@@ -51,7 +51,7 @@ The app updates itself. Every file is on the [latest release](https://github.com
 
 ## You're done — enjoy! :)
 
-Need help or found a bug? [Submit a ticket](https://slaveofsolace.com/work/contact/) or [open an issue](https://github.com/cel3bi/Insta-Toolbox/issues).
+Need help or found a bug? [Submit a ticket](https://cel3bi.com/contact/) or [open an issue](https://github.com/cel3bi/Insta-Toolbox/issues).
 
 ### Like my work?
 
@@ -86,8 +86,8 @@ The Tampermonkey link always serves the latest published release. The app downlo
 | Surface | Status | Release file |
 | --- | --- | --- |
 | Tampermonkey | Active | [Install userscript](https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js) |
-| Windows desktop app | Active from 5.0 | [Download installer](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-Setup-5.0.2.exe) |
-| macOS desktop app | Active from 5.0 | [Download DMG](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.2/Insta-Toolbox-5.0.2-universal.dmg) |
+| Windows desktop app | Active from 5.0 | [Download installer](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-Setup-5.0.3.exe) |
+| macOS desktop app | Active from 5.0 | [Download DMG](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-5.0.3-universal.dmg) |
 | Web/PWA | On hold after 4.3.1 | [Download web package](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/insta-toolbox-web-4.3.1.zip) |
 | Chrome extension | On hold after 4.3.1 (repo-only 5.0 build) | [Download 4.3.1 ZIP](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Extension-4.3.1.zip) |
 
@@ -102,13 +102,13 @@ For the app and the userscript, download `SHA256SUMS.txt` from the [latest relea
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\Insta-Toolbox-Setup-5.0.2.exe -Algorithm SHA256
+Get-FileHash .\Insta-Toolbox-Setup-5.0.3.exe -Algorithm SHA256
 ```
 
 macOS:
 
 ```sh
-shasum -a 256 Insta-Toolbox-5.0.2-universal.dmg
+shasum -a 256 Insta-Toolbox-5.0.3-universal.dmg
 ```
 
 Match the printed hash to the file's entry in `SHA256SUMS.txt`.
@@ -152,12 +152,12 @@ pnpm run qa:overlay:check
 pnpm run verify:repo-hygiene
 ```
 
-The development matrix covers the PWA, extension, userscript, layout controls, and packaged apps. Version 5.0.2 settles Watch's maybes in the same check and opens the app from its notifications. Version 5.0.1 keeps Watch's hourly request limit across restarts. Version 5.0.0 moves Watch and the app version of Live Like Me into the desktop app. Version 4.7.0 gives Friend Watch its own tab and live-list reads and leads Presence with Live Like Me. Version 4.6.2 re-reads shuffled Mutual Checker lists. Version 4.6.1 removes extra steps. Version 4.6.0 adds Friend Watch. Version 4.5.0 checks your own followers and following through the list route that still works after Instagram retired its account lookups. DM Unsend and Ghost Mode run the 4.3.9 code; the 4.3.10 discovery-recovery change was withdrawn. Installed 4.3.9 completed native list scans, Presence controls, serial-tab history retention, loaded-post Insights and one approved message removal. Its Ghost discovery lost state during a full-page navigation, so complete acceptance remains held. The timed 377-activity Live Like Me result belongs to 4.3.8. Fixtures do not prove authenticated Instagram behavior.
+The development matrix covers the PWA, extension, userscript, layout controls, and packaged apps. Version 5.0.3 renames the author to cel3bi. Version 5.0.2 settles Watch's maybes in the same check and opens the app from its notifications. Version 5.0.1 keeps Watch's hourly request limit across restarts. Version 5.0.0 moves Watch and the app version of Live Like Me into the desktop app. Version 4.7.0 gives Friend Watch its own tab and live-list reads and leads Presence with Live Like Me. Version 4.6.2 re-reads shuffled Mutual Checker lists. Version 4.6.1 removes extra steps. Version 4.6.0 adds Friend Watch. Version 4.5.0 checks your own followers and following through the list route that still works after Instagram retired its account lookups. DM Unsend and Ghost Mode run the 4.3.9 code; the 4.3.10 discovery-recovery change was withdrawn. Installed 4.3.9 completed native list scans, Presence controls, serial-tab history retention, loaded-post Insights and one approved message removal. Its Ghost discovery lost state during a full-page navigation, so complete acceptance remains held. The timed 377-activity Live Like Me result belongs to 4.3.8. Fixtures do not prove authenticated Instagram behavior.
 
-See [Contributing](CONTRIBUTING.md), [Maintainer Guide](docs/MAINTAINER_GUIDE.md), [5.0.2 compatibility](docs/compatibility/5.0.2.md), and [5.0.2 acceptance](docs/acceptance/5.0.2.md). The held packages retain their [4.3.1 compatibility](docs/compatibility/4.3.1.md) and [acceptance record](docs/acceptance/4.3.1.md).
+See [Contributing](CONTRIBUTING.md), [Maintainer Guide](docs/MAINTAINER_GUIDE.md), [5.0.3 compatibility](docs/compatibility/5.0.3.md), and [5.0.3 acceptance](docs/acceptance/5.0.3.md). The held packages retain their [4.3.1 compatibility](docs/compatibility/4.3.1.md) and [acceptance record](docs/acceptance/4.3.1.md).
 
 ## License and credit
 
-MIT licensed. Copyright (c) 2026 [slaveofsolace](https://github.com/cel3bi).
+MIT licensed. Copyright (c) 2026 [cel3bi](https://github.com/cel3bi).
 
 Redistributed original or modified copies must keep the copyright and MIT license notice. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
