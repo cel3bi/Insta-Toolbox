@@ -2,7 +2,7 @@
 
 ### Latest version:
 
-**Version 5.0.3** is by **cel3bi** (formerly slaveofsolace). **5.0.2** tells deactivated accounts apart from unfollows at once, opens the app from its notifications, and adds feed search and follow-back lists. **5.0** adds the **Insta Toolbox app** for Windows and macOS: **Watch** (replaces Friend Watch) and **Live Like Me**, running in the tray around the clock. Tampermonkey keeps Mutual Checker, Presence and DM Unsend. Read its [changes, checksums and validation](docs/DEVELOPMENT_RELEASE.md).
+**Version 5.1** adds **DM Unsend** and the **Mutual Checker** to the app, and Watch now finishes reading long lists. **5.0** adds the **Insta Toolbox app** for Windows and macOS: **Watch** (replaces Friend Watch) and **Live Like Me**, running in the tray around the clock. Tampermonkey has Mutual Checker, Presence and DM Unsend. Read its [changes, checksums and validation](docs/DEVELOPMENT_RELEASE.md).
 
 **Tool highlights:**
 - DM unsend and Mass DM unsend (Ghost mode)
@@ -18,12 +18,12 @@ ______________
 
 There are two parts. Use either or both:
 
-- **Insta Toolbox app** (Windows and macOS): Watch and Live Like Me.
+- **Insta Toolbox app** (Windows and macOS): Watch, DM Unsend, Mutual Checker and Live Like Me.
 - **Tampermonkey script** (any browser): Mutual Checker, Presence and DM Unsend.
 
 ### Insta Toolbox app
 
-1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-Setup-5.0.3.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-5.0.3-universal.dmg)**.
+1. Download it: **[Windows](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.1.0/Insta-Toolbox-Setup-5.1.0.exe)** or **[macOS](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.1.0/Insta-Toolbox-5.1.0-universal.dmg)**.
 
 2. Open it.
    - **Windows:** if you see **Windows protected your PC**, choose **More info**, then **Run anyway**. It installs and opens by itself.
@@ -70,6 +70,7 @@ See [Installation](docs/INSTALLATION.md) for the app, the extension, the web app
 - **DM Unsend** removes your messages from the open conversation. **Start Ghost Mode** finds available conversations, asks for one confirmation, then cleans up ten conversations at a time. Each group of tabs finishes and closes before the next ten open. Keep the inbox tab open; Unsend clicks share the account pacing. Selected cleanups can use smaller batches.
 - **Watch**, in the Insta Toolbox app, tracks your follows and followers and those of up to 10 people you choose, unsent DMs, stories deleted early, fewer posts, and accounts that become unavailable or come back. A removal shows as **maybe** at once and is confirmed by a second read. Tampermonkey's Watch tab links to the app. [How Watch works](docs/WATCH.md).
 - **Live Like Me in the app** follows people who follow the sources you choose, likes a few of their posts and unfollows non-followers after a few days, within hourly and daily limits and active hours, with a dry run and a full log. [How it works](docs/LIVE_LIKE_ME_APP.md).
+- **DM Unsend and the Mutual Checker in the app** are one tab each. Pick chats and what to remove, or type a username to see who doesn't follow back. [How they work](docs/APP_TOOLS.md).
 - **Profile and content insights**, inside Mutual Checker, summarize loaded posts, linked hashtags and media types, with text and JSON downloads. Results describe the loaded sample, not a complete account history.
 - **Workspace** keeps local imports, comparisons, reviewed plans, ledgers, and exports in the PWA or desktop app.
 
@@ -86,8 +87,8 @@ The Tampermonkey link always serves the latest published release. The app downlo
 | Surface | Status | Release file |
 | --- | --- | --- |
 | Tampermonkey | Active | [Install userscript](https://github.com/cel3bi/Insta-Toolbox/releases/latest/download/insta-toolbox.user.js) |
-| Windows desktop app | Active from 5.0 | [Download installer](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-Setup-5.0.3.exe) |
-| macOS desktop app | Active from 5.0 | [Download DMG](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.0.3/Insta-Toolbox-5.0.3-universal.dmg) |
+| Windows desktop app | Active from 5.0 | [Download installer](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.1.0/Insta-Toolbox-Setup-5.1.0.exe) |
+| macOS desktop app | Active from 5.0 | [Download DMG](https://github.com/cel3bi/Insta-Toolbox/releases/download/v5.1.0/Insta-Toolbox-5.1.0-universal.dmg) |
 | Web/PWA | On hold after 4.3.1 | [Download web package](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/insta-toolbox-web-4.3.1.zip) |
 | Chrome extension | On hold after 4.3.1 (repo-only 5.0 build) | [Download 4.3.1 ZIP](https://github.com/cel3bi/Insta-Toolbox/releases/download/v4.3.1/Insta-Toolbox-Extension-4.3.1.zip) |
 
@@ -102,13 +103,13 @@ For the app and the userscript, download `SHA256SUMS.txt` from the [latest relea
 Windows PowerShell:
 
 ```powershell
-Get-FileHash .\Insta-Toolbox-Setup-5.0.3.exe -Algorithm SHA256
+Get-FileHash .\Insta-Toolbox-Setup-5.1.0.exe -Algorithm SHA256
 ```
 
 macOS:
 
 ```sh
-shasum -a 256 Insta-Toolbox-5.0.3-universal.dmg
+shasum -a 256 Insta-Toolbox-5.1.0-universal.dmg
 ```
 
 Match the printed hash to the file's entry in `SHA256SUMS.txt`.
@@ -152,9 +153,9 @@ pnpm run qa:overlay:check
 pnpm run verify:repo-hygiene
 ```
 
-The development matrix covers the PWA, extension, userscript, layout controls, and packaged apps. Version 5.0.3 renames the author to cel3bi. Version 5.0.2 settles Watch's maybes in the same check and opens the app from its notifications. Version 5.0.1 keeps Watch's hourly request limit across restarts. Version 5.0.0 moves Watch and the app version of Live Like Me into the desktop app. Version 4.7.0 gives Friend Watch its own tab and live-list reads and leads Presence with Live Like Me. Version 4.6.2 re-reads shuffled Mutual Checker lists. Version 4.6.1 removes extra steps. Version 4.6.0 adds Friend Watch. Version 4.5.0 checks your own followers and following through the list route that still works after Instagram retired its account lookups. DM Unsend and Ghost Mode run the 4.3.9 code; the 4.3.10 discovery-recovery change was withdrawn. Installed 4.3.9 completed native list scans, Presence controls, serial-tab history retention, loaded-post Insights and one approved message removal. Its Ghost discovery lost state during a full-page navigation, so complete acceptance remains held. The timed 377-activity Live Like Me result belongs to 4.3.8. Fixtures do not prove authenticated Instagram behavior.
+The development matrix covers the PWA, extension, userscript, layout controls, and packaged apps. Version 5.1.0 adds DM Unsend and the Mutual Checker to the app. Version 5.0.3 renames the author to cel3bi. Version 5.0.2 settles Watch's maybes in the same check and opens the app from its notifications. Version 5.0.1 keeps Watch's hourly request limit across restarts. Version 5.0.0 moves Watch and the app version of Live Like Me into the desktop app. Version 4.7.0 gives Friend Watch its own tab and live-list reads and leads Presence with Live Like Me. Version 4.6.2 re-reads shuffled Mutual Checker lists. Version 4.6.1 removes extra steps. Version 4.6.0 adds Friend Watch. Version 4.5.0 checks your own followers and following through the list route that still works after Instagram retired its account lookups. DM Unsend and Ghost Mode run the 4.3.9 code; the 4.3.10 discovery-recovery change was withdrawn. Installed 4.3.9 completed native list scans, Presence controls, serial-tab history retention, loaded-post Insights and one approved message removal. Its Ghost discovery lost state during a full-page navigation, so complete acceptance remains held. The timed 377-activity Live Like Me result belongs to 4.3.8. Fixtures do not prove authenticated Instagram behavior.
 
-See [Contributing](CONTRIBUTING.md), [Maintainer Guide](docs/MAINTAINER_GUIDE.md), [5.0.3 compatibility](docs/compatibility/5.0.3.md), and [5.0.3 acceptance](docs/acceptance/5.0.3.md). The held packages retain their [4.3.1 compatibility](docs/compatibility/4.3.1.md) and [acceptance record](docs/acceptance/4.3.1.md).
+See [Contributing](CONTRIBUTING.md), [Maintainer Guide](docs/MAINTAINER_GUIDE.md), [5.1.0 compatibility](docs/compatibility/5.1.0.md), and [5.1.0 acceptance](docs/acceptance/5.1.0.md). The held packages retain their [4.3.1 compatibility](docs/compatibility/4.3.1.md) and [acceptance record](docs/acceptance/4.3.1.md).
 
 ## License and credit
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { CHECK_PASSES, FRESH_MS, RESULT_KEY, compareLists, createMutualChecker, usernameFromInput } from '../desktop/mutual-checker.mjs';
+import { CHECK_PASSES, FRESH_MS, NOTIFY_AFTER_MS, RESULT_KEY, compareLists, createMutualChecker, usernameFromInput } from '../desktop/mutual-checker.mjs';
 import { WatchError } from '../extension/watch/errors.js';
 import { createWatchStore } from '../extension/watch/store.js';
 
@@ -48,14 +48,25 @@ async function setup({ client = fakeClient(), kv = memoryKv(), meta: edit = () =
     Object.assign(doc, lists);
   });
   const waits = [];
-  const tool = createMutualChecker({ client, store, kv, now: () => clock.now, wait: async (ms) => { waits.push(ms); clock.now += ms; } });
+  const notes = [];
+  const clicks = [];
+  class Notification {
+    static isSupported() { return true; }
+    constructor(options) { this.options = options; this.handlers = {}; notes.push(this); }
+    on(name, fn) { this.handlers[name] = fn; }
+    show() {}
+  }
+  const tool = createMutualChecker({
+    client, store, kv, Notification, onNotificationClick: () => clicks.push('open'),
+    now: () => clock.now, wait: async (ms) => { waits.push(ms); clock.now += ms; },
+  });
   await tool.init();
   const check = async (username) => {
     await tool.start({ username });
     while (tool.running) await new Promise(setImmediate);
     return tool.snapshot();
   };
-  return { tool, clock, store, kv, waits, check, client };
+  return { tool, clock, store, kv, waits, notes, clicks, check, client };
 }
 
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, index) => String(from + index));
@@ -155,4 +166,31 @@ test('Stop leaves the last result alone', async () => {
   assert.equal(ctx.tool.snapshot().problem, null);
   assert.equal(ctx.tool.snapshot().result.key, first.result.key);
   assert.ok(CHECK_PASSES > 6);
+});
+
+test('a long check ends with a notification, a quick one or a stopped one does not', async () => {
+  const lists = { '7:followers': ['1', '2'], '7:following': ['1', '2', '3'] };
+  const profiles = { someone: profileHtml('7', 2, 3) };
+  const clock = { slow: 0 };
+  const client = fakeClient({ profiles, lists });
+  const { tool, check, notes, clicks, clock: time } = await setup({ client });
+  const read = client.get;
+  client.get = async (...args) => { time.now += clock.slow; return read(...args); };
+
+  await check('someone');
+  assert.equal(notes.length, 0);
+
+  clock.slow = NOTIFY_AFTER_MS;
+  await check('someone');
+  assert.deepEqual(notes.map((note) => note.options), [{ title: 'Mutual Checker finished: @someone', body: "1 doesn't follow back." }]);
+  notes[0].handlers.click();
+  assert.deepEqual(clicks, ['open']);
+
+  await check('nobody_here');
+  assert.equal(notes[1].options.title, 'Mutual Checker stopped');
+
+  await tool.start({ username: 'someone' });
+  tool.stop();
+  while (tool.running) await new Promise(setImmediate);
+  assert.equal(notes.length, 2);
 });

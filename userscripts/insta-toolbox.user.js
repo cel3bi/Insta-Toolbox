@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Insta Toolbox
 // @namespace    https://github.com/slaveofsolace/Insta-Toolbox
-// @version      5.0.3
+// @version      5.1.0
 // @description  Mutual Checker, Presence, and DM Unsend on Instagram.
 // @author       @cel3bi
 // @homepageURL  https://github.com/cel3bi/Insta-Toolbox

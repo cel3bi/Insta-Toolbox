@@ -101,7 +101,7 @@ function fixture({ mine = true, shared = false, behavior = 'remove', emoji = 'ðŸ
     querySelectorAll: (selector) => root.querySelectorAll(selector) };
   const sandbox = vm.createContext({ document, setTimeout, clearTimeout, DOMException, Date });
   vm.runInContext(source, sandbox);
-  const createAdapter = () => sandbox.InstaToolboxOwnReactions.create({ document, timeoutMs: 200, stableMs: 60,
+  const createAdapter = () => sandbox.InstaToolboxOwnReactions.create({ document, timeoutMs: 1_000, stableMs: 60,
      inspectContext: () => context, assertAuthorized: () => { counters.assertions += 1; return authorize(counters); } });
   const adapter = createAdapter();
   const remove = (signal = new AbortController().signal) => adapter.remove({ row, badge, threadId: '200', accountId: '100', signal });

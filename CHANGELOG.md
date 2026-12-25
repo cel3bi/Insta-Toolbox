@@ -2,6 +2,23 @@
 
 This project uses [Semantic Versioning](https://semver.org/).
 
+## 5.1.0 - 2026-12-25
+
+- The app has DM Unsend: pick chats (up to 50 a run), choose all your
+  messages, the newest, the oldest or only your reactions, and confirm once.
+  Chats are worked through one at a time in the app's Instagram tab, with
+  progress per chat, Stop, and a notification at the end. Watch does not
+  report messages removed this way.
+- The app has a Mutual Checker: your own account at once, anyone else by
+  username or profile link, with search, copy and a CSV download. It replaces
+  the follow-back lists under People.
+- Watch reads lists of a thousand accounts or more to the end. Instagram
+  reshuffles them on every request, and Watch gave up one or two accounts
+  short, so unfollows there were never reported.
+- Electron 44.13.3, electron-builder 26.18.0, current GitHub Actions, and
+  patched semver, minimatch and glob build dependencies.
+- Inbox and DM tests no longer depend on how busy the computer is.
+
 ## 5.0.3 - 2026-12-17
 
 - The author is now cel3bi (formerly slaveofsolace): the package and

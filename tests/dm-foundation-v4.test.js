@@ -261,7 +261,7 @@ test('optimistic removal that reverts before settlement produces no success', as
   clearTimeout(timer);
   assert.equal(verified, false);
   row.text = 'You unsent a message';
-  assert.equal(await runner.__test.waitForRemoval(row, before, { timeoutMs: 220, stableMs: 80 }), true);
+  assert.equal(await runner.__test.waitForRemoval(row, before, { timeoutMs: 2_000, stableMs: 80 }), true);
 });
 
 test('received rows with right-aligned controls or reactions fail ownership checks', () => {

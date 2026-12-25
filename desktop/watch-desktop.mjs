@@ -546,6 +546,8 @@ export async function installWatchDesktop({
           }),
           store: created.store,
           kv: createJsonKv({ dir: path.join(watchDataDir, 'tools'), fs }),
+          Notification: notificationsFor('mutual'),
+          onNotificationClick: () => showSection('mutual'),
           onChange: () => announceChange(),
           log,
         }),

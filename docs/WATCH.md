@@ -31,7 +31,7 @@ Setup happens in the app. It asks whether Insta Toolbox should start with Window
 - **Someone missing.** Someone missing from a complete read is checked in the same check: Watch looks up their profile, then searches the list for them. Found means nothing changed, so nothing is reported (the log keeps a note); gone means confirmed. Up to 10 people per list are checked this way; anyone past that shows as **maybe** and is settled on the next check.
 - **Partial reads.** A partial read never removes anyone. Instagram serves lists in shifting pages and sometimes holds accounts back, so a read only counts as complete when one of these is true:
   - one pass ended with every row a different account;
-  - repeated passes stopped finding anyone new.
+  - repeated passes stopped finding anyone new. Instagram reshuffles long lists on every request, so a list of a thousand accounts or more can take up to 12 passes, spread over the hour.
 
   Pages where Instagram skipped rows are never complete.
 - **Lists you can't see.** When a friend's list comes back empty but their profile shows people in it (a private account you don't follow, for example), Watch says so on their card and keeps no record of it. If Instagram shows the list later, that first read is a quiet starting point.
@@ -41,7 +41,7 @@ Setup happens in the app. It asks whether Insta Toolbox should start with Window
   - **they removed you, or you unfollowed on another device**. Watch notices when you confirm an Unfollow on Instagram in this browser.
 
   Unavailable accounts are rechecked daily, and you hear if they come back.
-- **Unsent DMs.** A message Watch saw before that is missing from a later read covering its time was unsent. Instagram removes it completely. A message sent and unsent between two DM checks is never seen; the DM check interval is a setting (2, 5, 15 or 30 minutes).
+- **Unsent DMs.** Messages you remove with the app's own [DM Unsend](APP_TOOLS.md) are not reported. A message Watch saw before that is missing from a later read covering its time was unsent. Instagram removes it completely. A message sent and unsent between two DM checks is never seen; the DM check interval is a setting (2, 5, 15 or 30 minutes).
 - **Deleted stories.** A story that leaves a watched person's live stories before its 24 hours are up was deleted. Stories that simply expired are not reported. Reading stories never marks them as watched.
 
 ## Schedule and limits

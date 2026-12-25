@@ -22,6 +22,8 @@ export const REQUESTS_PER_HOUR = 600;
 export const FRESH_MS = 24 * 60 * 60_000;
 // Long lists come back shuffled, so one pass misses about a third of them.
 export const CHECK_PASSES = 8;
+// A check that took longer than this ends with a notification.
+export const NOTIFY_AFTER_MS = 15_000;
 
 // "@name", "name" or a profile link, as a username; '' when it is neither.
 export function usernameFromInput(raw) {
@@ -72,6 +74,8 @@ export function createMutualChecker({
     }
     signal?.addEventListener?.('abort', done, { once: true });
   }),
+  Notification = null,
+  onNotificationClick = () => {},
   onChange = () => {},
   log = () => {},
 }) {
@@ -180,7 +184,22 @@ export function createMutualChecker({
     }
   }
 
+  function notify(startedAt) {
+    try {
+      if (now() - startedAt < NOTIFY_AFTER_MS || !Notification?.isSupported?.()) return;
+      const back = result?.lists.notFollowingBack.length;
+      const note = new Notification(problem
+        ? { title: 'Mutual Checker stopped', body: problem.text }
+        : { title: `Mutual Checker finished: @${result.username}`, body: `${back.toLocaleString('en-US')} ${back === 1 ? "doesn't" : "don't"} follow back.` });
+      note.on?.('click', () => onNotificationClick());
+      note.show();
+    } catch (error) {
+      log(`Mutual Checker could not show a notification: ${error?.message || error}`);
+    }
+  }
+
   async function run(username, signal) {
+    const { startedAt } = check;
     try {
       const next = await fromWatch(username) || await readLive(username, signal);
       result = next;
@@ -195,6 +214,7 @@ export function createMutualChecker({
       check = null;
       controller = null;
       changed();
+      if (!signal.aborted) notify(startedAt);
     }
   }
 
