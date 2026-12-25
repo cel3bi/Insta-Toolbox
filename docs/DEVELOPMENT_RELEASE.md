@@ -1,6 +1,6 @@
-# Insta Toolbox 5.0.3
+# Insta Toolbox 5.1.0
 
-Version **5.0.3** follows 5.0.2. The userscript and the desktop app are the
+Version **5.1.0** follows 5.0.3. The userscript and the desktop app are the
 release channels. The web/PWA package stays on hold at
 [4.3.1](https://github.com/cel3bi/Insta-Toolbox/releases/tag/v4.3.1). The
 Chrome extension stays in the repository as an advanced, unreleased build.
@@ -15,7 +15,7 @@ Tampermonkey:
 
 The Insta Toolbox app:
 
-1. Open the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.0.3.exe` for Windows, or `Insta-Toolbox-5.0.3-universal.dmg` for macOS. An installed 5.0.x app updates itself.
+1. Open the [latest release](https://github.com/cel3bi/Insta-Toolbox/releases/latest) and download `Insta-Toolbox-Setup-5.1.0.exe` for Windows, or `Insta-Toolbox-5.1.0-universal.dmg` for macOS. An installed 5.0.x app updates itself.
 2. Check its SHA-256 against `SHA256SUMS.txt` from the same release.
 3. Open it and follow Watch setup in the app. See [installation](INSTALLATION.md#insta-toolbox-app).
 
@@ -25,7 +25,21 @@ latest release. The userscript keeps its identity; from 5.0.2 its update URLs
 name the repository's current address, `cel3bi/Insta-Toolbox`, and from 5.0.3
 its author is cel3bi.
 
-## Changes since 5.0.2
+## Changes since 5.0.3
+
+- **DM Unsend in the app:** pick chats, choose all, the newest, the oldest or
+  only your reactions, confirm once, and the app works through the chats in its
+  Instagram tab. It uses the userscript's own engine, so a removal only counts
+  once it is verified.
+- **Mutual Checker in the app:** your own account is compared at once from
+  Watch's lists; type a username for anyone else. Search, copy or download the
+  lists as CSV.
+- **Long lists:** Watch now finishes reading lists of a thousand accounts or
+  more, so unfollows there are reported.
+
+How both tools work: [APP_TOOLS.md](APP_TOOLS.md).
+
+## Changes in 5.0.3
 
 - **cel3bi:** the author name, the toolbox credit line, the licence and the
   support link say cel3bi. The app ID and the userscript namespace are
@@ -118,8 +132,8 @@ its author is cel3bi.
   account.
 - **DM Unsend:** recognizes your messages in Instagram's current layout.
 
-See the [changelog](../CHANGELOG.md), [5.0.3 acceptance](acceptance/5.0.3.md)
-and [5.0.3 compatibility](compatibility/5.0.3.md).
+See the [changelog](../CHANGELOG.md), [5.1.0 acceptance](acceptance/5.1.0.md)
+and [5.1.0 compatibility](compatibility/5.1.0.md).
 
 ## Verification
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Insta Toolbox
 // @namespace    https://github.com/slaveofsolace/Insta-Toolbox
-// @version      5.0.3
+// @version      5.1.0
 // @description  Mutual Checker, Presence, and DM Unsend on Instagram.
 // @author       @cel3bi
 // @homepageURL  https://github.com/cel3bi/Insta-Toolbox
@@ -8482,7 +8482,7 @@ const copy = (value) => structuredClone(value);
 function createUserscriptInboxDiscovery({
   document = globalThis.document, window = globalThis.window,
   viewer = globalThis.InstaToolboxInstagramViewer, now = Date.now, onProgress = null,
-  routeTimeoutMs = 8_000, settleMs = 400,
+  routeTimeoutMs = 8_000, settleMs = 400, paginationTimeoutMs = routeTimeoutMs,
 } = {}) {
   if (!document || !window?.location || typeof viewer?.inspect !== 'function'
     || typeof viewer.accountKey !== 'function' || typeof now !== 'function'
@@ -8586,7 +8586,7 @@ function createUserscriptInboxDiscovery({
       const operation = createNativeInboxDiscovery({
         accountId: identity.accountId, resolveAccount: context,
         navigationAcknowledged, document, window, sections, expiresAt, now,
-        routeTimeoutMs, settleMs, resolveSection: section,
+        routeTimeoutMs, settleMs, paginationTimeoutMs, resolveSection: section,
         targetThreadId, signal,
         onProgress: (value) => publish({ inventory: value }),
       });
@@ -9774,7 +9774,8 @@ function mountUserscriptInboxPanel({
     updateControls();
   }
   const discovery = createUserscriptInboxDiscovery({ document, window, viewer, onProgress: showInventory,
-    routeTimeoutMs: discoveryTiming.routeTimeoutMs ?? 8_000, settleMs: discoveryTiming.settleMs ?? 400 });
+    routeTimeoutMs: discoveryTiming.routeTimeoutMs ?? 8_000, settleMs: discoveryTiming.settleMs ?? 400,
+    paginationTimeoutMs: discoveryTiming.paginationTimeoutMs });
   function friendlyReason(reason) {
     const labels = {
       'inbox-route-required': 'Open your inbox first.',
@@ -15596,7 +15597,11 @@ const { parseFriendshipPage } = localModules["extension/watch/parsers.js"];
 
 const LIST_TYPES = Object.freeze(['followers', 'following']);
 const PAGE_SIZE = 25;
-const MAX_PASSES = 6;
+// A shuffled pass over a long list misses up to a third of it. Six passes
+// still left one or two of 1,300 accounts unseen, so such a list was never
+// whole and its unfollows were never reported (live 2026-12-25). Twelve leave
+// room to see everyone and then prove it; a list that is whole stops earlier.
+const MAX_PASSES = 12;
 const MAX_PAGES_PER_PASS = 400;
 
 const freshPass = () => ({ cursor: '', served: 0, ids: [], withheld: 0, lastOffset: 0, cursors: [], pages: 0 });
@@ -16068,6 +16073,9 @@ const PROFILE_FRESH_MS = 6 * 60 * 60_000;
 const FRIEND_LIST_RESERVE = 60;
 // Missing accounts checked right away after one list read (2 requests each).
 const PROBE_LIMIT = 10;
+// After DM Unsend works through a chat, your own removals there stay out of
+// the feed for this long.
+const OWN_UNSEND_QUIET_MS = 24 * HOUR;
 const KEEP_MODES = new Set(['record', 'text', 'thumbnail', 'media']);
 const DM_SCOPES = new Set(['all', 'one-to-one', 'chosen']);
 
@@ -16375,7 +16383,9 @@ function createWatchEngine({ client, store, now = Date.now, onEvents = () => {} 
         if (thread.viewerFbid && !meta.ownerFbid) meta.ownerFbid = thread.viewerFbid;
         const result = applyThreadRead(dm.threads[thread.fbid], thread, { at, ownerFbid, keep });
         dm.threads[thread.fbid] = result.state;
-        all.push(...result.events);
+        // Messages the app's DM Unsend just removed for you are not news.
+        const byTool = at - (meta.recentUnsends?.[thread.fbid] || 0) < OWN_UNSEND_QUIET_MS;
+        all.push(...(byTool ? result.events.filter((event) => !event.fromYou) : result.events));
       }
       appendEvents(events, all);
       if (fromInbox) meta.dmQueue = [...new Set([...(meta.dmQueue || []), ...due])].slice(0, MAX_DM_QUEUE);
@@ -16807,6 +16817,8 @@ async function buildSnapshot(store, { now = Date.now(), events: eventLimit = SNA
     isGroup: thread.isGroup,
     users: (thread.users || []).map((user) => ({ id: user.id, username: user.username })),
     messages: Object.keys(thread.messages || {}).length,
+    // When the newest message Watch has seen was sent.
+    lastAt: Object.values(thread.messages || {}).reduce((latest, message) => Math.max(latest, Number(message.ts) || 0), 0),
   }));
   return {
     meta: {

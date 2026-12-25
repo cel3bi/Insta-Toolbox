@@ -225,7 +225,8 @@ export function mountUserscriptInboxPanel({
     updateControls();
   }
   const discovery = createUserscriptInboxDiscovery({ document, window, viewer, onProgress: showInventory,
-    routeTimeoutMs: discoveryTiming.routeTimeoutMs ?? 8_000, settleMs: discoveryTiming.settleMs ?? 400 });
+    routeTimeoutMs: discoveryTiming.routeTimeoutMs ?? 8_000, settleMs: discoveryTiming.settleMs ?? 400,
+    paginationTimeoutMs: discoveryTiming.paginationTimeoutMs });
   function friendlyReason(reason) {
     const labels = {
       'inbox-route-required': 'Open your inbox first.',

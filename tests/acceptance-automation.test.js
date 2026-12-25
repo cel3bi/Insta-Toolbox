@@ -120,7 +120,7 @@ test('Chrome acceptance loads and pairs the real extension through the restricte
   assert.match(chromeAcceptance, /await rm\(resolvedResultsRoot/);
   assert.match(
     workflow,
-    /browser-actions\/setup-chrome@2e1d749697dd1612b833dba4a722266286fbefcd/,
+    /browser-actions\/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4/,
   );
   assert.match(workflow, /CHROME_BIN: \$\{\{ steps\.setup-chrome\.outputs\.chrome-path \}\}/);
   assert.match(workflow, /xvfb-run --auto-servernum pnpm run qa:chrome/);
@@ -248,7 +248,7 @@ test('desktop CI builds and exercises confined packaged lifecycles without relea
   assert.match(macInheritedEntitlements, /com\.apple\.security\.cs\.disable-library-validation/);
   assert.match(
     workflow,
-    /actions\/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/,
+    /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/,
   );
 });
 

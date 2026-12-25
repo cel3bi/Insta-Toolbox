@@ -10,7 +10,7 @@ const copy = (value) => structuredClone(value);
 export function createUserscriptInboxDiscovery({
   document = globalThis.document, window = globalThis.window,
   viewer = globalThis.InstaToolboxInstagramViewer, now = Date.now, onProgress = null,
-  routeTimeoutMs = 8_000, settleMs = 400,
+  routeTimeoutMs = 8_000, settleMs = 400, paginationTimeoutMs = routeTimeoutMs,
 } = {}) {
   if (!document || !window?.location || typeof viewer?.inspect !== 'function'
     || typeof viewer.accountKey !== 'function' || typeof now !== 'function'
@@ -114,7 +114,7 @@ export function createUserscriptInboxDiscovery({
       const operation = createNativeInboxDiscovery({
         accountId: identity.accountId, resolveAccount: context,
         navigationAcknowledged, document, window, sections, expiresAt, now,
-        routeTimeoutMs, settleMs, resolveSection: section,
+        routeTimeoutMs, settleMs, paginationTimeoutMs, resolveSection: section,
         targetThreadId, signal,
         onProgress: (value) => publish({ inventory: value }),
       });

@@ -42,7 +42,7 @@ function fixture({ noRoute = false, onNavigate = null, unsupportedSection = fals
   const viewer = { accountKey, inspect: () => ({ accountId: account, accountVerified: true,
     accountKey: accountKey(account), identityKind: 'verified-viewer-username', restriction: false }) };
   const progress = [];
-  const adapter = createUserscriptInboxDiscovery({ document, window, viewer, routeTimeoutMs: 75,
+  const adapter = createUserscriptInboxDiscovery({ document, window, viewer, routeTimeoutMs: 1_000, paginationTimeoutMs: 75,
     settleMs: 1, onProgress: (value) => progress.push(value) });
   const api = { adapter, viewer, progress, listeners, row, get clicks() { return clicks; },
     route: (value) => { url = new URL(value, 'https://www.instagram.com'); },

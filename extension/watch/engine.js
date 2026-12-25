@@ -33,6 +33,9 @@ const PROFILE_FRESH_MS = 6 * 60 * 60_000;
 export const FRIEND_LIST_RESERVE = 60;
 // Missing accounts checked right away after one list read (2 requests each).
 export const PROBE_LIMIT = 10;
+// After DM Unsend works through a chat, your own removals there stay out of
+// the feed for this long.
+const OWN_UNSEND_QUIET_MS = 24 * HOUR;
 const KEEP_MODES = new Set(['record', 'text', 'thumbnail', 'media']);
 const DM_SCOPES = new Set(['all', 'one-to-one', 'chosen']);
 
@@ -340,7 +343,9 @@ export function createWatchEngine({ client, store, now = Date.now, onEvents = ()
         if (thread.viewerFbid && !meta.ownerFbid) meta.ownerFbid = thread.viewerFbid;
         const result = applyThreadRead(dm.threads[thread.fbid], thread, { at, ownerFbid, keep });
         dm.threads[thread.fbid] = result.state;
-        all.push(...result.events);
+        // Messages the app's DM Unsend just removed for you are not news.
+        const byTool = at - (meta.recentUnsends?.[thread.fbid] || 0) < OWN_UNSEND_QUIET_MS;
+        all.push(...(byTool ? result.events.filter((event) => !event.fromYou) : result.events));
       }
       appendEvents(events, all);
       if (fromInbox) meta.dmQueue = [...new Set([...(meta.dmQueue || []), ...due])].slice(0, MAX_DM_QUEUE);

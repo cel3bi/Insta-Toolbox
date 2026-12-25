@@ -61,6 +61,8 @@ export async function buildSnapshot(store, { now = Date.now(), events: eventLimi
     isGroup: thread.isGroup,
     users: (thread.users || []).map((user) => ({ id: user.id, username: user.username })),
     messages: Object.keys(thread.messages || {}).length,
+    // When the newest message Watch has seen was sent.
+    lastAt: Object.values(thread.messages || {}).reduce((latest, message) => Math.max(latest, Number(message.ts) || 0), 0),
   }));
   return {
     meta: {

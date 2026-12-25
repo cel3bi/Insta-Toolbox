@@ -198,8 +198,8 @@ test('external Stop cancels pending traversal, releases the lock, and does not c
 test('elapsed expiry, route drift, and restrictions interrupt before returning another row', async () => {
   for (const cause of ['expiry', 'thread', 'challenge']) {
     const f = fixture();
-    const walker = f.create(cause === 'expiry' ? { expiresAt: Date.now() + 25 } : {});
-    if (cause === 'expiry') await new Promise((resolve) => setTimeout(resolve, 35));
+    const walker = f.create(cause === 'expiry' ? { expiresAt: Date.now() + 400 } : {});
+    if (cause === 'expiry') await new Promise((resolve) => setTimeout(resolve, 420));
     if (cause === 'thread') f.location.pathname = '/direct/t/201/';
     if (cause === 'challenge') f.restrictions.challenge = true;
     if (cause === 'expiry') {

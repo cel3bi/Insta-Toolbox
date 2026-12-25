@@ -15,7 +15,7 @@
 // tests with fakes.
 
 export const OPEN_SCHEME = 'insta-toolbox-open';
-export const OPEN_SECTIONS = Object.freeze(['feed', 'people', 'kept', 'log', 'live', 'instagram', 'settings']);
+export const OPEN_SECTIONS = Object.freeze(['feed', 'people', 'kept', 'log', 'live', 'unsend', 'mutual', 'instagram', 'settings']);
 const MAX_KEPT = 50;
 
 export function openUrl(section = 'feed') {

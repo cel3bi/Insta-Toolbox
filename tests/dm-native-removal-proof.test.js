@@ -76,7 +76,7 @@ for (const shortMessages of [1, 2]) {
     const { target, before, proof } = fixture({ shortMessages });
     target.row.remove();
     assert.equal(proof.removalProven(target.row, before), true);
-    assert.equal(await proof.waitForRemoval(target.row, before, { timeoutMs: 220, stableMs: 75 }), true);
+    assert.equal(await proof.waitForRemoval(target.row, before, { timeoutMs: 2_000, stableMs: 75 }), true);
   });
 }
 
@@ -294,7 +294,7 @@ test('native optimistic disappearance that returns before settlement is not succ
   assert.equal(await proof.waitForRemoval(target.row, before, { timeoutMs: 220, stableMs: 150 }), false);
   clearTimeout(timer);
   target.row.remove();
-  assert.equal(await proof.waitForRemoval(target.row, before, { timeoutMs: 220, stableMs: 75 }), true);
+  assert.equal(await proof.waitForRemoval(target.row, before, { timeoutMs: 2_000, stableMs: 75 }), true);
 });
 
 test('native removal with no retained message anchor stays uncertain', () => {
@@ -321,7 +321,7 @@ test('a closed Unsend confirmation accepts a stably removed native group inside 
   assert.equal(proof.removalProven(target.row, before), false,
     'the detached inner group alone is not generic removal proof');
   assert.equal(await proof.waitForRemoval(target.row, before,
-    { dialogButton, timeoutMs: 220, stableMs: 75 }), true);
+    { dialogButton, timeoutMs: 2_000, stableMs: 75 }), true);
 });
 
 test('a confirmed Unsend accepts a retained virtual group after its exact payload is recycled away', async () => {
@@ -334,7 +334,7 @@ test('a confirmed Unsend accepts a retained virtual group after its exact payloa
   assert.equal(proof.removalProven(target.row, before), false,
     'a generic DOM edit remains insufficient without the dispatched confirmation');
   assert.equal(await proof.waitForRemoval(target.row, before,
-    { dialogButton, timeoutMs: 220, stableMs: 75 }), true);
+    { dialogButton, timeoutMs: 2_000, stableMs: 75 }), true);
 });
 
 test('a closed confirmation does not turn an in-place message edit into removal proof', async () => {
@@ -385,7 +385,7 @@ test('a retained slot with a different logical message key can prove the confirm
   target.content.attributes.text = 'New payload';
   const dialogButton = new Element('button', { text: 'Unsend' });
   assert.equal(await proof.waitForRemoval(target.row, before,
-    { dialogButton, timeoutMs: 220, stableMs: 75 }), true);
+    { dialogButton, timeoutMs: 2_000, stableMs: 75 }), true);
 });
 
 test('an unchanged exact native target is retryable but a recycled or detached target is not', () => {

@@ -324,6 +324,26 @@ test('a stopped read resumes from its checkpoint instead of starting over', asyn
   assert.equal(saved, null, 'a finished read clears its checkpoint');
 });
 
+test('a long list Instagram reshuffles on every request is still read whole', async () => {
+  // Live 2026-12-25: 1,406 followers, about 70% of them different per pass.
+  // Six passes left one or two unseen every time, so the read never counted.
+  let seed = 20261225;
+  const random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const total = 1_406;
+  const all = Array.from({ length: total }, (_, index) => index + 1);
+  const { client } = listServer((pass, cursor) => {
+    const offset = Number(cursor || 0);
+    const size = Math.min(25, total - offset);
+    // A row is the one at its place, or, often, one shown elsewhere.
+    const rows = Array.from({ length: size }, (_, index) => (random() < 0.45 ? all[Math.floor(random() * total)] : all[(offset + index + pass * 397) % total]));
+    return { status: 'ok', users: users(...rows), has_more: offset + size < total, ...(offset + size < total ? { next_max_id: String(offset + size) } : {}) };
+  });
+  const read = await readList({ client, userId: '200', list: 'followers' });
+  assert.equal(read.reason, 'union-stable');
+  assert.equal(read.accounts.length, total);
+  assert.ok(read.passes > 6 && read.passes <= 12, `${read.passes} passes`);
+});
+
 test('a limited list is never whole', async () => {
   const { client } = listServer(() => ({ status: 'ok', users: users(1), should_limit_list_of_followers: true, has_more: false }));
   const read = await readList({ client, userId: '100', list: 'followers' });

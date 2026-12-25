@@ -6,6 +6,8 @@
 //   and Start with Windows (open at login, started hidden in the tray);
 // - Live Like Me (live-like-me.mjs), which reads through Watch's client and
 //   clicks in the Instagram page (live-executor.mjs);
+// - DM Unsend (dm-unsend.mjs), which works in the same page, and the Mutual
+//   Checker (mutual-checker.mjs), which only reads;
 // - in-app updates from GitHub releases (packaged app only);
 // - the older Watch history window and the Chrome mirror registration, kept
 //   for the extension but no longer in any menu.
@@ -158,6 +160,8 @@ export async function installWatchDesktop({
   let service = null;
   let dashboard = null;
   let live = null;
+  let unsend = null;
+  let mutual = null;
   let media = null;
   let updater = null;
   let setupDone = false;
@@ -172,6 +176,8 @@ export async function installWatchDesktop({
   app.on('before-quit', () => {
     quitting = true;
     live?.dispose();
+    unsend?.dispose();
+    mutual?.dispose();
     service?.stop();
   });
 
@@ -223,10 +229,12 @@ export async function installWatchDesktop({
   });
 
   function openInstagramWindow(url) {
-    return instagram.show(url);
+    // While DM Unsend works, a link shows the page but doesn't move it.
+    return instagram.show(unsend?.running ? undefined : url);
   }
 
-  // Live Like Me works in the Instagram page, which may stay out of sight.
+  // Live Like Me and DM Unsend work in the Instagram page, which may stay
+  // out of sight.
   function instagramWindowForLive({ create = true } = {}) {
     return instagram.forLive({ create });
   }
@@ -434,6 +442,7 @@ export async function installWatchDesktop({
         nativeImage,
       });
       live = await createLive(created);
+      ({ unsend, mutual } = await createTools(created, ses));
       dashboard = createDashboardCommands({
         service: created,
         platform,
@@ -453,6 +462,8 @@ export async function installWatchDesktop({
         updater,
         media,
         live,
+        unsend,
+        mutual,
       });
       service = created;
       await refreshSetupDone();
@@ -469,6 +480,7 @@ export async function installWatchDesktop({
       created.start();
       createTray();
       await live?.init().catch((error) => log(`Live Like Me could not load: ${error?.message || error}`));
+      await mutual?.init().catch((error) => log(`The last Mutual Checker result could not be read: ${error?.message || error}`));
       return created;
     })();
     try {
@@ -505,9 +517,54 @@ export async function installWatchDesktop({
     }
   }
 
+  // DM Unsend and the Mutual Checker load on demand too.
+  async function createTools(created, ses) {
+    try {
+      const [{ createDmUnsend }, { createMutualChecker, REQUESTS_PER_HOUR }, { accountCheckFor }, { createSessionFetch }, clients] = await Promise.all([
+        import('./dm-unsend.mjs'),
+        import('./mutual-checker.mjs'),
+        import('./live-executor.mjs'),
+        import('./watch-service.mjs'),
+        import('../extension/watch/client.js'),
+      ]);
+      return {
+        unsend: createDmUnsend({
+          getWindow: instagramWindowForLive,
+          checkAccount: accountCheckFor({ client: created.client, store: created.store }),
+          store: created.store,
+          busyReason: () => (live?.running ? 'Live Like Me is using the Instagram tab. Stop it first.' : ''),
+          appRoot,
+          Notification: notificationsFor('unsend'),
+          onNotificationClick: () => showSection('unsend'),
+          onChange: () => announceChange(),
+          log,
+        }),
+        mutual: createMutualChecker({
+          client: clients.createInstagramClient({
+            fetchImpl: createSessionFetch({ session: ses, token }),
+            budget: clients.createRequestBudget({ perHour: REQUESTS_PER_HOUR }),
+          }),
+          store: created.store,
+          kv: createJsonKv({ dir: path.join(watchDataDir, 'tools'), fs }),
+          Notification: notificationsFor('mutual'),
+          onNotificationClick: () => showSection('mutual'),
+          onChange: () => announceChange(),
+          log,
+        }),
+      };
+    } catch (error) {
+      log(`DM Unsend and the Mutual Checker could not start: ${error?.message || error}`);
+      return { unsend: null, mutual: null };
+    }
+  }
+
   function stopWatch() {
     live?.dispose();
     live = null;
+    unsend?.dispose();
+    unsend = null;
+    mutual?.dispose();
+    mutual = null;
     service?.stop();
     service = null;
     dashboard = null;

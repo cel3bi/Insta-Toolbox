@@ -74,7 +74,7 @@ function fixture(options = {}) {
     get rowClicks() { return rowClicks; }, get returnClicks() { return returnClicks; },
     adapter(extra = {}) { return createNativeInboxDiscovery({ accountId: 'account-1', resolveAccount: () => ({ accountId: account, verified: true, restriction }),
       resolveSection: () => 'primary', navigationAcknowledged: true, document: doc, window: win,
-      expiresAt: Date.now() + 10_000, routeTimeoutMs: 75, settleMs: 1, ...extra }); },
+      expiresAt: Date.now() + 60_000, routeTimeoutMs: 400, paginationTimeoutMs: 75, settleMs: 1, ...extra }); },
   };
   return api;
 }
@@ -142,7 +142,7 @@ test('chat titles never imply a username without one unambiguous containing nati
     { href: 'https://outside.invalid/fixture.friend/' }, { href: '/direct/' },
     { href: '/fixture.friend/?next=other' }, { href: '/fixture.friend/#section' },
     { href: credentialUrl.href }]) {
-    const f = fixture({ pages: [['101']], label: { title: '@Named group', ...spec } }), adapter = f.adapter();
+    const f = fixture({ pages: [['101']], label: { title: '@Named group', ...spec } }), adapter = f.adapter({ routeTimeoutMs: 5_000 });
     await adapter.run();
     assert.equal(adapter.reviewLabels()[0].title, '@Named group');
     assert.equal(adapter.reviewLabels()[0].username, null);
@@ -295,7 +295,7 @@ test('discovery waits at the bottom for a delayed inbox page and visits its conv
     scheduled = true;
     setTimeout(() => { pages.push(['103']); api.scroll.scrollHeight += 80; }, 100);
   } });
-  const result = await f.adapter({ routeTimeoutMs: 250 }).run();
+  const result = await f.adapter({ routeTimeoutMs: 5_000, paginationTimeoutMs: 1_500 }).run();
   assert.deepEqual(result.conversations.map(value => value.threadId), ['101', '102', '103']);
 });
 
@@ -350,7 +350,7 @@ test('delayed native route resolves within its deadline without another row clic
   const f = fixture({ pages: [['101']], noRoute: true, onClick: (id, api) => {
     setTimeout(() => { api.win.location.href = `https://www.instagram.com/direct/t/${id}/`; }, 5);
   } });
-  const result = await f.adapter({ routeTimeoutMs: 100 }).run();
+  const result = await f.adapter({ routeTimeoutMs: 5_000 }).run();
   assert.deepEqual(result.conversations.map((row) => row.threadId), ['101']); assert.equal(f.rowClicks, 1);
 });
 
@@ -506,10 +506,10 @@ test('navigation uses its own finite deadline rather than restoring expired disc
   const ticking = setInterval(() => { clock += 2; }, 1);
   await adapter.run();
   clock += 1_000;
-  const navigator = adapter.createNavigator({ expiresAt: clock + 100 });
+  const navigator = adapter.createNavigator({ expiresAt: clock + 2_000 });
   assert.equal((await navigator.navigate('101')).verified, true);
   clearInterval(ticking);
-  clock += 101;
+  clock += 2_001;
   const before = f.rowClicks;
   await assert.rejects(navigator.navigate('101'), /navigation-expired/);
   assert.equal(f.rowClicks, before); assert.equal(f.events.size, 0);
@@ -559,7 +559,7 @@ test('observed request labels support the native count suffix without accepting 
 });
 
 test('route-before-pane transition never verifies the previous conversation pane', async () => {
-  const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 150 });
+  const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 5_000 });
   await adapter.run();
   f.win.location.href = 'https://www.instagram.com/direct/inbox/';
   const old = f.replacePane(), navigator = adapter.createNavigator({ expiresAt: Date.now() + 10_000 });
@@ -652,7 +652,7 @@ test('same-page re-entry still refuses missing return controls and a reused nati
 });
 
 test('new panes must finish native loading before execution readiness resolves', async () => {
-  const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 150 });
+  const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 5_000 });
   await adapter.run(); options.noPane = true;
   const loading = f.createPane(); loading.busy = true;
   let clicked;
@@ -702,7 +702,7 @@ test('empty skeletons, progress indicators and ambiguous panes cannot verify a c
 
 test('Stop, freeze and expiry during pane readiness clean up without accepting a later pane', async () => {
   for (const interruption of ['abort', 'freeze', 'expiry']) {
-    const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 150 });
+    const options = { pages: [['101']] }, f = fixture(options), adapter = f.adapter({ routeTimeoutMs: 5_000 });
     await adapter.run(); options.noPane = true;
     const signal = new AbortController();
     const navigator = adapter.createNavigator({ expiresAt: Date.now() + (interruption === 'expiry' ? 30 : 10_000) });

@@ -1,6 +1,6 @@
 # GitHub repository settings
 
-Current version: **5.0.3**. Active channels: the userscript and the desktop app. Held web package and Chrome extension: **4.3.1**.
+Current version: **5.1.0**. Active channels: the userscript and the desktop app. Held web package and Chrome extension: **4.3.1**.
 
 Keep the stable userscript URL on the published release channel. Link the pinned development build and its validation separately; do not label an unreleased candidate as the latest stable release.
 
@@ -27,7 +27,7 @@ Keep the stable userscript URL on the published release channel. Link the pinned
 
 ## Version information
 
-[5.0.3 changes, checksums and validation](DEVELOPMENT_RELEASE.md).
+[5.1.0 changes, checksums and validation](DEVELOPMENT_RELEASE.md).
 
 ## Stable userscript
 
