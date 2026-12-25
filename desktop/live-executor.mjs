@@ -58,7 +58,7 @@ export function pageProblemForUrl(raw) {
   return null;
 }
 
-function withTimeout(promise, ms, message) {
+export function withTimeout(promise, ms, message) {
   let timer = null;
   return Promise.race([
     promise,

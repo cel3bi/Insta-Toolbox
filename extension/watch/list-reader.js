@@ -21,7 +21,11 @@ import { parseFriendshipPage } from './parsers.js';
 
 export const LIST_TYPES = Object.freeze(['followers', 'following']);
 export const PAGE_SIZE = 25;
-export const MAX_PASSES = 6;
+// A shuffled pass over a long list misses up to a third of it. Six passes
+// still left one or two of 1,300 accounts unseen, so such a list was never
+// whole and its unfollows were never reported (live 2026-12-25). Twelve leave
+// room to see everyone and then prove it; a list that is whole stops earlier.
+export const MAX_PASSES = 12;
 export const MAX_PAGES_PER_PASS = 400;
 
 const freshPass = () => ({ cursor: '', served: 0, ids: [], withheld: 0, lastOffset: 0, cursors: [], pages: 0 });

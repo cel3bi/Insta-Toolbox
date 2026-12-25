@@ -33,11 +33,16 @@ export const LIVE_DASHBOARD_COMMANDS = Object.freeze([
 ]);
 // The Instagram tab's commands (desktop only).
 export const INSTAGRAM_DASHBOARD_COMMANDS = Object.freeze(['instagramFrame', 'instagramPopOut', 'instagramDock', 'instagramNavigate']);
+// DM Unsend and the Mutual Checker (desktop only).
+export const TOOL_DASHBOARD_COMMANDS = Object.freeze([
+  'unsendSnapshot', 'unsendStart', 'unsendStop', 'unsendOpenChat', 'mutualSnapshot', 'mutualStart', 'mutualStop', 'mutualResult',
+]);
 // Every command the dashboard sends, plus the app's own.
 export const DASHBOARD_COMMANDS = Object.freeze([
   'snapshot', 'checkNow', 'addPerson', 'removePerson', 'updateSettings', 'completeSetup', 'markSeen',
   'import47', 'exportAll', 'clearAll', 'estimateCycle', 'testSound', 'testNotification', 'keptMedia', 'checkForUpdate',
   'installUpdate', 'openInstagram', 'pause', 'resume', ...LIVE_DASHBOARD_COMMANDS, ...INSTAGRAM_DASHBOARD_COMMANDS,
+  ...TOOL_DASHBOARD_COMMANDS,
 ]);
 const EXPORT_DOCS = Object.freeze(['meta', 'lists', 'events', 'dm', 'stories', 'profiles']);
 const NO_UPDATE = Object.freeze({ version: '', latest: '', available: false, ready: false, download: null });
@@ -131,6 +136,9 @@ export function createDashboardCommands({
   live = null,
   // The Instagram page's dock (instagram-dock.mjs).
   instagram = null,
+  // DM Unsend (dm-unsend.mjs) and the Mutual Checker (mutual-checker.mjs).
+  unsend = null,
+  mutual = null,
 }) {
   const store = service.store;
   const requireInstagram = () => {
@@ -140,6 +148,14 @@ export function createDashboardCommands({
   const requireLive = () => {
     if (!live) throw new Error('Live Like Me is not running in this app. Restart Insta Toolbox.');
     return live;
+  };
+  const requireTool = (tool, name) => {
+    if (!tool) throw new Error(`${name} is not running in this app. Restart Insta Toolbox.`);
+    return tool;
+  };
+  // DM Unsend works in the Instagram page, so nothing else may move it.
+  const requireFreePage = () => {
+    if (unsend?.running) throw new Error('DM Unsend is using the Instagram tab. Stop it first.');
   };
   const commands = {
     snapshot: async () => buildDashboardSnapshot({
@@ -188,6 +204,7 @@ export function createDashboardCommands({
       if (confirm !== 'clear-watch') throw new Error('Clearing needs confirmation.');
       await store.clearAll();
       await media?.clear();
+      await mutual?.clear();
       return true;
     },
     // For the "unlimited friends" pop-up: how often each friend would be read.
@@ -211,16 +228,24 @@ export function createDashboardCommands({
     },
     openInstagram: async () => { openInstagram(); return true; },
     liveSnapshot: async () => (live ? live.snapshot() : { available: false }),
-    liveStart: () => requireLive().start(),
+    liveStart: async () => { requireFreePage(); return requireLive().start(); },
     liveStop: () => requireLive().stop(),
-    liveResume: () => requireLive().resume(),
+    liveResume: async () => { requireFreePage(); return requireLive().resume(); },
     liveUpdateSettings: ({ patch }) => requireLive().updateSettings(isPlainObject(patch) ? patch : {}),
     liveShowWindow: async () => requireLive().showWindow(),
     liveExportLog: async () => requireLive().exportLog(),
     instagramFrame: async ({ rect }) => (instagram ? instagram.setFrame(rect ?? null) : { mode: 'docked' }),
     instagramPopOut: async () => requireInstagram().popOut(),
     instagramDock: async () => requireInstagram().dockBack(),
-    instagramNavigate: async ({ action }) => requireInstagram().navigate(String(action || '')),
+    instagramNavigate: async ({ action }) => { requireFreePage(); return requireInstagram().navigate(String(action || '')); },
+    unsendSnapshot: async () => (unsend ? unsend.snapshot() : { available: false }),
+    unsendStart: async (args) => requireTool(unsend, 'DM Unsend').start(args),
+    unsendStop: async () => requireTool(unsend, 'DM Unsend').stop(),
+    unsendOpenChat: async () => requireTool(unsend, 'DM Unsend').openChat(),
+    mutualSnapshot: async () => (mutual ? mutual.snapshot() : { available: false }),
+    mutualStart: async (args) => requireTool(mutual, 'The Mutual Checker').start(args),
+    mutualStop: async () => requireTool(mutual, 'The Mutual Checker').stop(),
+    mutualResult: async (args) => requireTool(mutual, 'The Mutual Checker').readResult(args),
   };
   return Object.freeze({
     commands,

@@ -9,8 +9,8 @@ const lockfile = await readFile(path.join(projectRoot, "pnpm-lock.yaml"), "utf8"
 const workspaceConfig = await readFile(path.join(projectRoot, "pnpm-workspace.yaml"), "utf8");
 const requireFromProject = createRequire(path.join(projectRoot, "package.json"));
 const projectMetadata = JSON.parse(await readFile(path.join(projectRoot, "package.json"), "utf8"));
-assert.equal(projectMetadata.devDependencies.electron, "44.9.1");
-assert.equal(requireFromProject("electron/package.json").version, "44.9.1");
+assert.equal(projectMetadata.devDependencies.electron, "44.13.3");
+assert.equal(requireFromProject("electron/package.json").version, "44.13.3");
 const expectedVersions = ["1.1.21", "2.1.7", "5.0.12"];
 
 for (const version of expectedVersions) {
@@ -80,6 +80,16 @@ const patchedBuildDependencies = [
     version: "0.8.15",
     override: '"@xmldom/xmldom@<0.8.15": 0.8.15',
   },
+  {
+    name: "semver",
+    version: "7.8.6",
+    override: '"semver@>=7.0.0 <7.8.6": 7.8.6',
+  },
+  {
+    name: "minimatch",
+    version: "11.0.22",
+    override: '"minimatch@>=7.0.0 <11.0.8": 11.0.22',
+  },
 ];
 
 for (const dependency of patchedBuildDependencies) {
@@ -107,5 +117,5 @@ for (const dependency of patchedBuildDependencies) {
 }
 
 console.log(
-  `Dependency verification passed: Electron 44.9.1; undici 6.29.1 and 7.30.1; brace-expansion ${expectedVersions.join(", ")} enforce the expansion bound; fast-uri 3.1.9, js-yaml 4.3.2, and xmldom 0.8.15 are patched.`,
+  `Dependency verification passed: Electron 44.13.3; undici 6.29.1 and 7.30.1; brace-expansion ${expectedVersions.join(", ")} enforce the expansion bound; fast-uri 3.1.9, js-yaml 4.3.2, xmldom 0.8.15, semver 7.8.6, and minimatch 11.0.22 are patched.`,
 );

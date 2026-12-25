@@ -29,7 +29,7 @@ test('browser QA covers every PWA view at deterministic responsive sizes without
     "{ id: 'tablet', width: 820, height: 900 }",
     "{ id: 'mobile', width: 390, height: 844 }",
   ]) {
-    assert.match(harness, new RegExp(viewport.replace(/[{}]/g, '\\$&')));
+    assert.ok(harness.includes(viewport), viewport);
   }
   for (const view of ['overview', 'relationships', 'queue', 'messages', 'imports', 'settings', 'activity']) {
     assert.match(harness, new RegExp(`\\['${view}',`), view);

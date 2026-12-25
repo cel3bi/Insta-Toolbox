@@ -62,7 +62,7 @@ test('the page sends every live* command, only from the desktop app', async () =
   const used = [...new Set([...direct, ...buttons].map((name) => `live${name}`))];
   assert.deepEqual(used.sort(), [...LIVE_COMMANDS].sort());
   assert.match(page, /async function refreshLive\(\) \{\n {2}if \(HOST !== 'desktop'\) return;/);
-  assert.match(page, /tabs\.live\.hidden = HOST !== 'desktop';/);
+  assert.match(page, /for \(const section of M\.DESKTOP_SECTIONS\) tabs\[section\]\.hidden = HOST !== 'desktop';/);
   assert.match(page, /function renderLive\(\) \{\n {2}if \(HOST !== 'desktop'\) return;/);
   const preload = await readFile(repoFile('desktop/watch-dashboard-preload.cjs'), 'utf8');
   assert.doesNotMatch(preload, /live/i, 'the preload stays one generic bridge; the main process checks command names');
@@ -197,12 +197,13 @@ test('pages and URLs the executor accepts', () => {
 
 // --- Wiring ---
 
-test('page scripting lives only in the executor; the main window and the Instagram window stay script-free', async () => {
+test('page scripting lives only in the executor and DM Unsend; the main window and the Instagram window stay script-free', async () => {
   const desktop = await readdir(repoFile('desktop/'));
   for (const name of desktop.filter((file) => /\.(mjs|cjs|js)$/.test(file))) {
     const source = await readFile(repoFile(`desktop/${name}`), 'utf8');
-    if (name === 'live-executor.mjs') {
-      assert.match(source, /executeJavaScriptInIsolatedWorld\(LIVE_WORLD_ID/);
+    const world = { 'live-executor.mjs': 'LIVE_WORLD_ID', 'dm-unsend.mjs': 'UNSEND_WORLD_ID' }[name];
+    if (world) {
+      assert.ok(source.includes(`executeJavaScriptInIsolatedWorld(${world}`), name);
       assert.doesNotMatch(source, /executeJavaScript\(/, 'never the page\'s main world');
     } else {
       assert.doesNotMatch(source, /executeJavaScript/, name);
@@ -211,5 +212,6 @@ test('page scripting lives only in the executor; the main window and the Instagr
   const wiring = await readFile(repoFile('desktop/watch-desktop.mjs'), 'utf8');
   assert.match(wiring, /import\('\.\/live-like-me\.mjs'\)/, 'Live Like Me loads on demand, so a failure there cannot stop Watch');
   assert.match(wiring, /client: created\.client/, 'one Instagram client, one request budget');
-  assert.match(wiring, /live,\n {6}\}\);/);
+  assert.match(wiring, /live,\n {8}unsend,\n {8}mutual,\n {6}\}\);/);
+  assert.match(wiring, /import\('\.\/dm-unsend\.mjs'\)/, 'so do DM Unsend and the Mutual Checker');
 });

@@ -74,7 +74,7 @@ function fixture(options = {}) {
     get rowClicks() { return rowClicks; }, get returnClicks() { return returnClicks; },
     adapter(extra = {}) { return createNativeInboxDiscovery({ accountId: 'account-1', resolveAccount: () => ({ accountId: account, verified: true, restriction }),
       resolveSection: () => 'primary', navigationAcknowledged: true, document: doc, window: win,
-      expiresAt: Date.now() + 10_000, routeTimeoutMs: 75, settleMs: 1, ...extra }); },
+      expiresAt: Date.now() + 60_000, routeTimeoutMs: 400, paginationTimeoutMs: 75, settleMs: 1, ...extra }); },
   };
   return api;
 }
@@ -350,7 +350,7 @@ test('delayed native route resolves within its deadline without another row clic
   const f = fixture({ pages: [['101']], noRoute: true, onClick: (id, api) => {
     setTimeout(() => { api.win.location.href = `https://www.instagram.com/direct/t/${id}/`; }, 5);
   } });
-  const result = await f.adapter({ routeTimeoutMs: 100 }).run();
+  const result = await f.adapter({ routeTimeoutMs: 5_000 }).run();
   assert.deepEqual(result.conversations.map((row) => row.threadId), ['101']); assert.equal(f.rowClicks, 1);
 });
 

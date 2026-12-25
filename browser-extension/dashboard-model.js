@@ -4,9 +4,9 @@
 
 const MINUTE = 60_000;
 
-export const SECTIONS = Object.freeze(['setup', 'feed', 'people', 'kept', 'log', 'live', 'instagram', 'settings']);
+export const SECTIONS = Object.freeze(['setup', 'feed', 'people', 'kept', 'log', 'live', 'unsend', 'mutual', 'instagram', 'settings']);
 // Sections only the desktop app has.
-export const DESKTOP_SECTIONS = Object.freeze(['live', 'instagram']);
+export const DESKTOP_SECTIONS = Object.freeze(['live', 'unsend', 'mutual', 'instagram']);
 
 // --- Settings vocabulary (mirrors extension/watch/scheduler.js and engine.js) ---
 
@@ -517,11 +517,13 @@ export function followBack(people, directory, { locale = undefined } = {}) {
   const rows = (Array.isArray(directory) ? directory : []).filter((entry) => entry?.id && cleanUsername(entry.username));
   const status = owner.status || {};
   const hidden = LISTS.reduce((sum, list) => sum + (Number(status[list]?.hidden) || 0), 0);
-  const mutual = rows.filter((entry) => entry.followers && entry.following).length;
+  const mutualRows = rows.filter((entry) => entry.followers && entry.following);
+  const mutual = mutualRows.length;
   return {
     notFollowingBack: rows.filter((entry) => entry.following && !entry.followers),
     notFollowedBack: rows.filter((entry) => entry.followers && !entry.following),
     mutual,
+    mutualRows,
     mutualText: `${mutual.toLocaleString(locale)} mutual follow${mutual === 1 ? '' : 's'}.`,
     hiddenText: hidden
       ? `Instagram hides ${hidden.toLocaleString(locale)} account${hidden === 1 ? '' : 's'} from your lists, so a few names here may be wrong.`
@@ -1256,4 +1258,154 @@ export function liveLogFileName(at = Date.now()) {
 export function liveHourLabel(hour, locale = undefined) {
   if (hour === 24) return 'Midnight (end of day)';
   return hourLabel(hour, locale);
+}
+
+// --- DM Unsend (desktop app only) ---
+//
+// The app's main process does the work (desktop/dm-unsend.mjs). These helpers
+// turn its snapshot into words, and the choices into one request.
+
+export const UNSEND_MAX_CHATS = 50;
+export const UNSEND_MAX_COUNT = 5_000;
+export const UNSEND_WHAT_OPTIONS = Object.freeze([
+  { value: 'all', label: 'All my messages' },
+  { value: 'newest', label: 'My newest messages' },
+  { value: 'oldest', label: 'My oldest messages' },
+  { value: 'reactions', label: 'Only my reactions' },
+]);
+export const UNSEND_TEXT = Object.freeze({
+  intro: 'Unsends your own messages, so they disappear for everyone in the chat. Pick chats, choose what to remove, and the app does the rest in its Instagram tab.',
+  noChats: 'Your chats show here after Watch reads your inbox. You can also open a chat in the Instagram tab and add it.',
+  noMatch: 'No chat matches your search.',
+  facts: 'This can\'t be undone, and opening a chat marks it as read.',
+  notAvailable: 'DM Unsend is not running in this app. Restart Insta Toolbox.',
+  working: 'DM Unsend is working here. Clicking in this page stops the current chat.',
+});
+
+// Chats to pick from: ones added by hand first, then the most recent.
+export function unsendChats(threads, added = [], query = '') {
+  const rows = new Map();
+  for (const chat of Array.isArray(added) ? added : []) rows.set(String(chat.fbid), { fbid: String(chat.fbid), label: String(chat.label || ''), lastAt: 0 });
+  const known = [...(Array.isArray(threads) ? threads : [])].sort((a, b) => (Number(b.lastAt) || 0) - (Number(a.lastAt) || 0));
+  for (const thread of known) {
+    const fbid = String(thread.fbid);
+    rows.set(fbid, { fbid, label: threadLabel(thread), lastAt: Number(thread.lastAt) || 0 });
+  }
+  const words = normalizeQuery(query);
+  return [...rows.values()].filter((row) => !words || row.label.toLowerCase().includes(words));
+}
+
+// The request, or { error } in words for the form.
+export function unsendRequest({ chats = [], what = 'all', count = '', reactions = false } = {}) {
+  if (!chats.length) return { error: 'Choose at least one chat.' };
+  if (chats.length > UNSEND_MAX_CHATS) return { error: `Choose up to ${UNSEND_MAX_CHATS} chats at a time.` };
+  const counted = what === 'newest' || what === 'oldest';
+  const number = toInt(count);
+  if (counted && !(number >= 1 && number <= UNSEND_MAX_COUNT)) {
+    return { error: `Enter how many messages, from 1 to ${UNSEND_MAX_COUNT.toLocaleString('en-US')}.` };
+  }
+  return { request: {
+    chats: chats.map(({ fbid, label }) => ({ fbid, label })),
+    what,
+    count: counted ? number : null,
+    reactions: what === 'reactions' || reactions === true,
+  } };
+}
+
+// What the confirmation says, exactly.
+export function unsendConfirmation(request) {
+  const many = request.chats.length;
+  const where = many === 1 ? `in ${request.chats[0].label}` : `in ${request.count ? 'each of ' : ''}${many} chats`;
+  const amount = { all: 'all your messages', reactions: 'your reactions' }[request.what]
+    || `your ${request.what} ${request.count === 1 ? 'message' : `${request.count.toLocaleString('en-US')} messages`}`;
+  const only = request.what === 'reactions';
+  const names = request.chats.slice(0, 6).map((chat) => chat.label).join(', ');
+  return {
+    title: only ? `Remove your reactions ${where}?` : `Unsend ${amount} ${where}?`,
+    chats: many === 1 ? '' : `${names}${many > 6 ? ` and ${many - 6} more` : ''}.`,
+    text: `${!only && request.reactions ? 'Your reactions there are removed too. ' : ''}${UNSEND_TEXT.facts}`,
+    action: only ? 'Remove reactions' : 'Unsend',
+  };
+}
+
+export function unsendStatus(unsend) {
+  if (!unsend?.available) return { state: 'needs-you', line: UNSEND_TEXT.notAvailable, detail: '' };
+  const { run } = unsend;
+  if (!run) return { state: 'stopped', line: '', detail: '' };
+  if (unsend.running) {
+    const index = run.chats.findIndex((chat) => chat.state === 'running');
+    const chat = run.chats[index];
+    const place = run.chats.length > 1 && chat ? ` (${index + 1} of ${run.chats.length})` : '';
+    return { state: 'running', line: chat ? `Working on ${chat.label}${place}` : 'Getting ready.', detail: unsend.stopping ? 'Stopping after the current message.' : run.message || '' };
+  }
+  const title = { done: 'Finished.', stopped: 'Stopped.', problem: 'Stopped early.' }[run.state] || '';
+  return { state: run.state === 'problem' ? 'needs-you' : 'stopped', line: `${title} ${run.summary || ''}`.trim(), detail: run.problem || '' };
+}
+
+export function unsendChatText(chat, run) {
+  const parts = [];
+  if (run.what !== 'reactions') parts.push(`${chat.removed.toLocaleString('en-US')} unsent`);
+  if (run.reactions) parts.push(plural(chat.reactions, 'reaction'));
+  const counts = parts.join(', ');
+  switch (chat.state) {
+    case 'waiting': return 'Waiting';
+    case 'skipped': return 'Not started';
+    case 'stopped': return `Stopped, ${counts}`;
+    case 'problem': return `${counts}. ${chat.note}`;
+    default: return counts;
+  }
+}
+
+// --- Mutual Checker (desktop app only) ---
+
+export const MUTUAL_PAGE = 300;
+export const MUTUAL_TEXT = Object.freeze({
+  intro: 'See who doesn\'t follow back. Your own account is ready at once; for someone else, type their username.',
+  ownWaiting: 'Your own lists show here after Watch has read them once.',
+  notAvailable: 'The Mutual Checker is not running in this app. Restart Insta Toolbox.',
+  empty: { notFollowingBack: 'Everyone they follow follows them back.', notFollowedBack: 'They follow everyone who follows them.', mutual: 'No mutual follows.' },
+  emptyOwn: { notFollowingBack: 'Everyone you follow follows you back.', notFollowedBack: 'You follow everyone who follows you.', mutual: 'No mutual follows.' },
+  noMatch: 'No account matches your search.',
+});
+export const MUTUAL_VIEWS = Object.freeze(['notFollowingBack', 'notFollowedBack', 'mutual']);
+
+export function mutualViewLabel(view, own = false) {
+  if (view === 'mutual') return 'Mutual';
+  if (view === 'notFollowingBack') return own ? 'Don\'t follow you back' : 'Don\'t follow back';
+  return own ? 'You don\'t follow back' : 'Not followed back';
+}
+
+export function mutualRows(rows, query = '') {
+  const words = normalizeQuery(query);
+  return (Array.isArray(rows) ? rows : []).filter((row) => cleanUsername(row?.username) && (!words || row.username.toLowerCase().includes(words)));
+}
+
+// "Reading followers: 325 of 1,406." while a check runs.
+export function mutualProgress(check, now = Date.now()) {
+  if (!check) return { text: '', ratio: 0 };
+  if (check.waitingUntil > now) return { text: `Waiting for the hourly request limit. Carries on in ${formatDuration(check.waitingUntil - now)}.`, ratio: ratioOf(check) };
+  if (!check.list) return { text: `Opening @${check.username}.`, ratio: 0 };
+  const found = check.found[check.list];
+  const total = check.total[check.list];
+  const amount = total ? `${found.toLocaleString('en-US')} of ${total.toLocaleString('en-US')}` : found.toLocaleString('en-US');
+  return { text: `Reading ${check.list}: ${amount}.${check.pass > 1 ? ' Reading again for accounts Instagram left out.' : ''}`, ratio: ratioOf(check) };
+}
+
+function ratioOf(check) {
+  const total = (check.total.followers || 0) + (check.total.following || 0);
+  return total ? Math.min(1, (check.found.followers + check.found.following) / total) : 0;
+}
+
+export function mutualCsv(lists, own = false) {
+  const lines = ['relation,username,profile'];
+  for (const view of MUTUAL_VIEWS) {
+    for (const row of mutualRows(lists[view])) {
+      lines.push(`"${mutualViewLabel(view, own)}",${cleanUsername(row.username)},${profileUrl(row.username)}`);
+    }
+  }
+  return `${lines.join('\r\n')}\r\n`;
+}
+
+export function mutualFileName(username, at = Date.now()) {
+  return `insta-toolbox-mutual-${cleanUsername(username) || 'account'}-${dayKey(at)}.csv`;
 }

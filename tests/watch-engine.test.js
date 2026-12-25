@@ -328,6 +328,25 @@ test('DMs wait for Instagram\'s query IDs, then catch an unsent message', async 
   assert.ok(threadRequests.length >= 3);
 });
 
+test('messages DM Unsend removed for you are not reported; anyone else\'s still are', async () => {
+  const ctx = await setup({ settings: { track: { yourLists: false, dms: true, stories: false, posts: false } } });
+  await ctx.engine.learnQuery('PolarisDirectInboxQuery', { docId: '28881837051457834', variables: {} });
+  await ctx.engine.learnQuery('IGDThreadDetailQuery', { docId: '40139187875726817', variables: { thread_fbid: '0' } });
+  const mine = { id: 'mid.$m', ts: 2000, text: 'mine', sender: '7100' };
+  const theirs = { id: 'mid.$t', ts: 3000, text: 'theirs' };
+  const first = { id: 'mid.$a', ts: 1000, text: 'first' };
+  const last = { id: 'mid.$z', ts: 4000, text: 'last' };
+  ctx.world.threads = { 9001: [first, mine, theirs, last], 9002: [first, mine, last] };
+  await ctx.engine.tick({ maxJobs: 5 });
+  await ctx.store.transact(['meta'], ({ meta }) => { meta.recentUnsends = { 9001: ctx.clock.now }; });
+  ctx.world.threads = { 9001: [first, last], 9002: [first, last] };
+  ctx.clock.now += 16 * MINUTE;
+  await ctx.engine.tick({ maxJobs: 5 });
+  const events = await feed(ctx.store);
+  assert.deepEqual(events.map((event) => [event.thread?.fbid ?? event.threadId ?? event.fbid, describeEvent(event)]).sort(),
+    [['9001', '@pal unsent a message'], ['9002', 'You unsent a message']]);
+});
+
 test('the hourly budget remembers the last hour\'s requests across a restart', async () => {
   // Live 2026-12-01: each app restart reset the in-memory budget to zero, and
   // after a day of restarts Instagram asked Watch to slow down.

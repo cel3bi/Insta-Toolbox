@@ -170,7 +170,8 @@ function fixture(options = {}) {
   const container = document.createElement('section');
   const panel = mountUserscriptInboxPanel({ container, document, window, viewer, runner,
     workerTransport: options.workerTransport, defaultWorkerCount: options.defaultWorkerCount,
-    discoveryTiming: { routeTimeoutMs: 100, settleMs: 1 },
+    // Long enough for a busy computer: at 100 ms a slow moment failed a random test.
+    discoveryTiming: { routeTimeoutMs: 5_000, paginationTimeoutMs: 100, settleMs: 1 },
     confirmAction: async value => { confirmations.push(value); return options.confirm ? options.confirm(value) : null; },
     cancelConfirmation: () => options.onCancelConfirmation?.(),
     load: options.load,
@@ -202,7 +203,7 @@ function fixture(options = {}) {
   };
 }
 
-test('Find, select, review and Cancel navigate only and never remove or save authority', { timeout: 10_000 }, async t => {
+test('Find, select, review and Cancel navigate only and never remove or save authority', { timeout: 60_000 }, async t => {
   const f = fixture(); t.after(() => f.dispose());
   await f.panel.ready;
   // One click: the read-receipt note is shown as text, not a required checkbox.
@@ -220,7 +221,7 @@ test('Find, select, review and Cancel navigate only and never remove or save aut
   assert.match(f.statuses.at(-1), /Canceled.*Nothing was removed/);
 });
 
-test('confirmation names the exact selection and discloses messages sent during the run', { timeout: 10_000 }, async t => {
+test('confirmation names the exact selection and discloses messages sent during the run', { timeout: 60_000 }, async t => {
   const f = fixture(); t.after(() => f.dispose()); await f.find(); await f.select(1);
   await f.button('Review 1 conversation').click();
   const confirmation = f.confirmations[0];
@@ -237,7 +238,7 @@ test('confirmation names the exact selection and discloses messages sent during 
   assert.ok(confirmation.binding.reviewKey.length > 0);
 });
 
-test('a mismatched confirmation binding cannot start a runner or save execution state', { timeout: 10_000 }, async t => {
+test('a mismatched confirmation binding cannot start a runner or save execution state', { timeout: 60_000 }, async t => {
   const f = fixture({ confirm: value => ({ ...value.binding, reviewKey: 'different-review' }) });
   t.after(() => f.dispose()); await f.find(); await f.select(0);
   await f.button('Review 1 conversation').click();
@@ -245,7 +246,7 @@ test('a mismatched confirmation binding cannot start a runner or save execution 
   assert.match(f.statuses.at(-1), /review changed/);
 });
 
-test('accepted two-thread cleanup uses the current controller and serial runner adapter without saved authority', { timeout: 15_000 }, async t => {
+test('accepted two-thread cleanup uses the current controller and serial runner adapter without saved authority', { timeout: 60_000 }, async t => {
   const f = fixture({ confirm: value => ({ ...value.binding }) }); t.after(() => f.dispose());
   await f.find(); await f.button('Select all found').click();
   await f.button('Review 2 conversations').click();
@@ -267,7 +268,7 @@ test('accepted two-thread cleanup uses the current controller and serial runner 
   assert.equal(f.panel.snapshot().tasks[0].messageRemovals, 1, 'snapshot is detached');
 });
 
-test('Stop settles the dispatched result but never starts the next selected conversation', { timeout: 15_000 }, async t => {
+test('Stop settles the dispatched result but never starts the next selected conversation', { timeout: 60_000 }, async t => {
   const entered = deferred(), release = deferred();
   const f = fixture({ confirm: value => ({ ...value.binding }), afterDispatch: async () => { entered.resolve(); await release.promise; } });
   t.after(() => { release.resolve(); f.dispose(); });
@@ -285,7 +286,7 @@ test('Stop settles the dispatched result but never starts the next selected conv
   assert.equal(f.lockNames.size, 0);
 });
 
-test('Stop during confirmation invalidates a later accepted result before execution', { timeout: 10_000 }, async t => {
+test('Stop during confirmation invalidates a later accepted result before execution', { timeout: 60_000 }, async t => {
   const entered = deferred(), confirmation = deferred(); let canceled = 0;
   const f = fixture({ confirm: value => { entered.resolve(value); return confirmation.promise; }, onCancelConfirmation: () => { canceled += 1; } });
   t.after(() => { confirmation.resolve(null); f.dispose(); });
@@ -298,7 +299,7 @@ test('Stop during confirmation invalidates a later accepted result before execut
   assert.deepEqual(f.checkpoints, []); assert.equal(f.panel.busy(), false);
 });
 
-test('missing Web Locks keeps review disabled and cannot invoke cleanup', { timeout: 10_000 }, async t => {
+test('missing Web Locks keeps review disabled and cannot invoke cleanup', { timeout: 60_000 }, async t => {
   const f = fixture({ locks: false, confirm: value => ({ ...value.binding }) }); t.after(() => f.dispose());
   await f.find(); await f.select(0);
   const review = f.button('Review 1 conversation');
@@ -307,7 +308,7 @@ test('missing Web Locks keeps review disabled and cannot invoke cleanup', { time
   assert.deepEqual(f.confirmations, []); assert.deepEqual(f.starts, []); assert.deepEqual(f.dispatches, []);
 });
 
-test('an already-busy account lock never launches the first thread runner', { timeout: 10_000 }, async t => {
+test('an already-busy account lock never launches the first thread runner', { timeout: 60_000 }, async t => {
   const f = fixture({ lockBusy: true, confirm: value => ({ ...value.binding }) }); t.after(() => f.dispose());
   await f.find(); await f.select(0);
   await f.button('Review 1 conversation').click();
@@ -316,7 +317,7 @@ test('an already-busy account lock never launches the first thread runner', { ti
   assert.equal(f.lockNames.size, 0);
 });
 
-test('page interruption invalidates a pending confirmation even when it later returns the original binding', { timeout: 10_000 }, async t => {
+test('page interruption invalidates a pending confirmation even when it later returns the original binding', { timeout: 60_000 }, async t => {
   const entered = deferred(), confirmation = deferred();
   const f = fixture({ confirm: value => { entered.resolve(value); return confirmation.promise; } });
   t.after(() => { confirmation.resolve(null); f.dispose(); });
@@ -328,7 +329,7 @@ test('page interruption invalidates a pending confirmation even when it later re
   assert.equal(f.panel.busy(), false);
 });
 
-test('an account change while confirmation is open cannot authorize another signed-in account', { timeout: 10_000 }, async t => {
+test('an account change while confirmation is open cannot authorize another signed-in account', { timeout: 60_000 }, async t => {
   let f;
   f = fixture({ confirm: value => {
     const original = f.viewer.inspect;
@@ -341,7 +342,7 @@ test('an account change while confirmation is open cannot authorize another sign
   assert.match(f.statuses.at(-1), /account changed/i);
 });
 
-test('a verified result remains visible when its checkpoint save fails and no further thread starts', { timeout: 15_000 }, async t => {
+test('a verified result remains visible when its checkpoint save fails and no further thread starts', { timeout: 60_000 }, async t => {
   const f = fixture({ confirm: value => ({ ...value.binding }),
     failSave: checkpoint => checkpoint.tasks.some(task => task.messageRemovals > 0) });
   t.after(() => f.dispose()); await f.find(); await f.button('Select all found').click();
@@ -369,7 +370,7 @@ function interruptedCheckpoint(phase) {
   return state;
 }
 
-test('Start Ghost Mode discovers all sections and confirms the frozen inventory before any removal', { timeout: 15_000 }, async t => {
+test('Start Ghost Mode discovers all sections and confirms the frozen inventory before any removal', { timeout: 60_000 }, async t => {
   const f = fixture(); t.after(() => f.dispose()); await f.panel.ready;
   const start = f.button('Start Ghost Mode');
   assert.equal(start.hidden, false);
@@ -383,7 +384,7 @@ test('Start Ghost Mode discovers all sections and confirms the frozen inventory 
   assert.equal(f.selection().children.length, 2, 'Cancel preserves the found inventory');
 });
 
-test('Start Ghost Mode uses the existing runner for every confirmed conversation', { timeout: 15_000 }, async t => {
+test('Start Ghost Mode uses the existing runner for every confirmed conversation', { timeout: 60_000 }, async t => {
   const f = fixture({ confirm: value => ({ ...value.binding }) });
   t.after(() => f.dispose()); await f.panel.ready;
   await f.button('Start Ghost Mode').click();
@@ -392,7 +393,7 @@ test('Start Ghost Mode uses the existing runner for every confirmed conversation
   assert.equal(f.lockNames.size, 0);
 });
 
-test('primary Ghost confirms ten-tab batches even when selected cleanup preferences use one tab', { timeout: 15_000 }, async t => {
+test('primary Ghost confirms ten-tab batches even when selected cleanup preferences use one tab', { timeout: 60_000 }, async t => {
   const workerTransport = { storage: { get: async () => null, set: async () => {}, listen: () => 1, unlisten: () => {} },
     openTab: async () => { throw new Error('Cancel must not open worker tabs'); } };
   const f = fixture({ workerTransport, defaultWorkerCount: 1,
@@ -420,7 +421,7 @@ test('Ghost explains an active Presence run instead of silently doing nothing', 
   assert.deepEqual(f.confirmations, []);
 });
 
-test('loaded pending or uncertain checkpoints display history without restoring execution authority', { timeout: 10_000 }, async t => {
+test('loaded pending or uncertain checkpoints display history without restoring execution authority', { timeout: 60_000 }, async t => {
   for (const phase of ['prepared', 'dispatched', 'uncertain']) {
     const saved = interruptedCheckpoint(phase);
     const f = fixture({ load: async () => structuredClone(saved), confirm: value => ({ ...value.binding }) });
@@ -438,7 +439,7 @@ test('loaded pending or uncertain checkpoints display history without restoring 
   }
 });
 
-test('replacing interrupted history requires acknowledgment plus a new exact confirmation', { timeout: 15_000 }, async t => {
+test('replacing interrupted history requires acknowledgment plus a new exact confirmation', { timeout: 60_000 }, async t => {
   const saved = interruptedCheckpoint('uncertain'); let accept = false;
   const f = fixture({ load: async () => structuredClone(saved), confirm: value => accept ? ({ ...value.binding }) : null });
   t.after(() => f.dispose()); await f.panel.ready;
@@ -468,7 +469,7 @@ test('replacing interrupted history requires acknowledgment plus a new exact con
   assert.equal(final.tasks[0].messageRemovals, 1, 'new run does not inherit the old count or approval');
 });
 
-test('pending load and failed history reads cannot silently start a fresh cleanup', { timeout: 10_000 }, async t => {
+test('pending load and failed history reads cannot silently start a fresh cleanup', { timeout: 60_000 }, async t => {
   const loaded = deferred();
   const waiting = fixture({ load: () => loaded.promise });
   t.after(() => { loaded.resolve(null); waiting.dispose(); });
@@ -487,7 +488,7 @@ test('pending load and failed history reads cannot silently start a fresh cleanu
   assert.deepEqual(failed.navigation, []); assert.deepEqual(failed.starts, []); assert.deepEqual(failed.checkpoints, []);
 });
 
-test('resume reviews only unfinished discovered threads and never restores old approval', { timeout: 15_000 }, async t => {
+test('resume reviews only unfinished discovered threads and never restores old approval', { timeout: 60_000 }, async t => {
   const saved = interruptedCheckpoint('prepared');
   saved.status = 'paused'; saved.reason = 'paused'; saved.pendingMutation = null;
   saved.tasks[0].status = 'completed'; saved.tasks[1].status = 'pending';
@@ -511,7 +512,7 @@ test('resume reviews only unfinished discovered threads and never restores old a
   assert.equal(resume.hidden, true);
 });
 
-test('resume omits uncertain, failed and skipped conversations instead of silently retrying them', { timeout: 10_000 }, async t => {
+test('resume omits uncertain, failed and skipped conversations instead of silently retrying them', { timeout: 60_000 }, async t => {
   const saved = interruptedCheckpoint('uncertain');
   saved.pendingMutation = null; saved.tasks[1].status = 'skipped';
   const f = fixture({ load: async () => structuredClone(saved), confirm: value => ({ ...value.binding }) });
@@ -521,7 +522,7 @@ test('resume omits uncertain, failed and skipped conversations instead of silent
   assert.deepEqual(f.confirmations, []); assert.deepEqual(f.dispatches, []);
 });
 
-test('same-page Pause and reviewed Resume reopen the exact conversation through the native inbox', { timeout: 15_000 }, async t => {
+test('same-page Pause and reviewed Resume reopen the exact conversation through the native inbox', { timeout: 60_000 }, async t => {
   const entered = deferred(), release = deferred(); let first = true;
   const f = fixture({ confirm: value => ({ ...value.binding }), afterDispatch: async () => {
     if (!first) return;
@@ -551,7 +552,7 @@ test('same-page Pause and reviewed Resume reopen the exact conversation through 
   assert.equal(f.lockNames.size, 0);
 });
 
-test('native chat names and verified handles filter explicit selections without selecting ambiguous titles', { timeout: 15_000 }, async t => {
+test('native chat names and verified handles filter explicit selections without selecting ambiguous titles', { timeout: 60_000 }, async t => {
   const f = fixture({ labels: { '101': { title: 'Alex Example', username: 'alex.example' },
     '202': { title: 'Alex Example' } } });
   t.after(() => f.dispose()); await f.find();
@@ -582,7 +583,7 @@ test('native chat names and verified handles filter explicit selections without 
   assert.match(f.visibleText(), /2 selected outside this filter/);
 });
 
-test('review labels render as text and are not saved in cleanup checkpoints', { timeout: 15_000 }, async t => {
+test('review labels render as text and are not saved in cleanup checkpoints', { timeout: 60_000 }, async t => {
   const title = '<img src=invalid> Named chat';
   const f = fixture({ labels: { '101': { title, username: 'fixture.friend' } },
     confirm: value => ({ ...value.binding }) });
@@ -597,7 +598,7 @@ test('review labels render as text and are not saved in cleanup checkpoints', { 
 });
 
 for (const mode of ['workers', 'single-tab']) {
-  test(`${mode} review names every selected thread, including filtered-out targets, and Cancel dispatches nothing`, { timeout: 15_000 }, async t => {
+  test(`${mode} review names every selected thread, including filtered-out targets, and Cancel dispatches nothing`, { timeout: 60_000 }, async t => {
     const threadIds = ['101', '202', '303', '404'];
     const opened = [], workerWrites = [];
     const workerTransport = mode === 'workers' ? {

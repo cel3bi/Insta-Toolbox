@@ -7,7 +7,8 @@
 // preload provides `instaToolboxDesktop` (kind 'desktop'), shaped like the
 // parts of chrome.runtime and chrome.storage this page uses, and the app's
 // main process answers the same commands. The app also has the Live Like Me
-// section, whose live* commands only the app answers.
+// section, DM Unsend and the Mutual Checker, whose commands only the app
+// answers.
 
 import * as M from './dashboard-model.js';
 
@@ -37,6 +38,8 @@ const state = {
   signatures: {},
   live: null,
   liveCtx: null,
+  unsend: null,
+  mutual: null,
 };
 
 // --- DOM helpers ---
@@ -90,7 +93,11 @@ function profileLink(username, key) {
 }
 
 function download(data, name) {
-  const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' });
+  downloadText(`${JSON.stringify(data, null, 2)}\n`, name, 'application/json');
+}
+
+function downloadText(text, name, type) {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const link = el('a', { href: url, download: name, hidden: true });
   document.body.append(link);
@@ -139,7 +146,7 @@ let refreshTimer = 0;
 
 async function refresh() {
   const seq = ++refreshSeq;
-  const [answer] = await Promise.all([send('snapshot'), refreshLive()]);
+  const [answer] = await Promise.all([send('snapshot'), refreshLive(), refreshTools()]);
   if (seq !== refreshSeq) return;
   if (!answer.ok || !answer.value?.meta) {
     setStatus(answer.error || M.TEXT.notConnected, 'needs-you');
@@ -592,9 +599,9 @@ function go(section) {
 }
 
 for (const section of M.SECTIONS) tabs[section].addEventListener('click', () => go(section));
-// Live Like Me and the Instagram tab are in the desktop app only.
-tabs.live.hidden = HOST !== 'desktop';
-tabs.instagram.hidden = HOST !== 'desktop';
+// Live Like Me, DM Unsend, the Mutual Checker and the Instagram tab are in
+// the desktop app only.
+for (const section of M.DESKTOP_SECTIONS) tabs[section].hidden = HOST !== 'desktop';
 // The app asks for a section (Instagram from the tray, a profile link).
 desktopApi?.onShowSection?.((section) => { if (M.SECTIONS.includes(section)) go(section); });
 
@@ -882,8 +889,9 @@ function renderPeople(snap) {
 // open; only their rows and counts are redrawn.
 function renderFollowBack(snap) {
   const result = M.followBack(snap.people, snap.directory);
-  byId('follow-back-block').hidden = !result;
-  if (!result) return;
+  // In the app the Mutual Checker tab has these lists.
+  byId('follow-back-block').hidden = !result || HOST === 'desktop';
+  if (byId('follow-back-block').hidden) return;
   const ids = (rows) => rows.map((entry) => entry.id).join(',');
   if (!changed('followBack', [result.mutual, result.hiddenText, ids(result.notFollowingBack), ids(result.notFollowedBack)])) return;
   byId('follow-back-note').textContent = [M.TEXT.followBackNote, result.mutualText, result.hiddenText].filter(Boolean).join(' ');
@@ -1423,6 +1431,342 @@ setInterval(() => {
   if (state.section === 'live' && !document.hidden) updateLiveCountdown();
 }, LIVE_TICK_MS);
 
+// --- DM Unsend (desktop app only) ---
+//
+// The app does the work in its Instagram page; this section collects the
+// choices, asks once, and shows progress. While a run is going the section
+// asks the app for its state every second.
+
+const TOOL_TICK_MS = 1_000;
+const unsendEls = Object.fromEntries(['intro', 'run', 'status', 'status-text', 'show', 'stop', 'detail', 'chats-run', 'form', 'search', 'all',
+  'list', 'add', 'what', 'start', 'error', 'dialog', 'dialog-title', 'dialog-chats', 'dialog-text', 'cancel', 'confirm']
+  .map((name) => [name, byId(`unsend-${name}`)]));
+const unsendForm = { what: 'all', count: 10, reactions: false, query: '', chosen: new Map(), added: [], ctx: null, request: null };
+
+async function refreshTools() {
+  if (HOST !== 'desktop') return;
+  const [unsend, mutual] = await Promise.all([send('unsendSnapshot'), send('mutualSnapshot')]);
+  state.unsend = unsend.ok && unsend.value ? unsend.value : { available: false };
+  state.mutual = mutual.ok && mutual.value ? mutual.value : { available: false };
+}
+
+const unsendRows = (query = '') => M.unsendChats(state.snapshot?.threads, unsendForm.added, query);
+
+function showUnsendError(text) {
+  unsendEls.error.textContent = text || '';
+  unsendEls.error.hidden = !text;
+  if (text) announce(text);
+}
+
+function buildUnsend() {
+  unsendEls.intro.textContent = M.UNSEND_TEXT.intro;
+  const ctx = createCtx({
+    get: (path) => unsendForm[path],
+    set: (path, value) => { unsendForm[path] = value; showUnsendError(''); ctx.sync(); },
+  });
+  unsendForm.ctx = ctx;
+  const counted = () => unsendForm.what === 'newest' || unsendForm.what === 'oldest';
+  unsendEls.what.replaceChildren(
+    radioGroup(ctx, 'what', 'Remove', M.UNSEND_WHAT_OPTIONS),
+    ctx.when(numberField(ctx, 'count', 'How many in each chat', { min: 1, max: M.UNSEND_MAX_COUNT }), counted),
+    ctx.when(checkField(ctx, 'reactions', 'Also remove my reactions'), () => unsendForm.what !== 'reactions'));
+}
+
+function drawUnsendList() {
+  const all = unsendRows();
+  const rows = unsendRows(unsendForm.query);
+  // A chat that is gone from the list can't stay chosen.
+  const known = new Map(all.map((row) => [row.fbid, row]));
+  for (const fbid of unsendForm.chosen.keys()) if (!known.has(fbid)) unsendForm.chosen.delete(fbid);
+  const chosen = unsendForm.chosen;
+  if (changed('unsend-list', [Math.floor(Date.now() / 60_000), rows])) {
+    rebuild(unsendEls.list, rows.length ? rows.map((row) => {
+      const id = uid('field');
+      const input = el('input', { type: 'checkbox', id, value: row.fbid, dataset: { key: `unsend:${row.fbid}` } });
+      input.addEventListener('change', () => {
+        if (input.checked) chosen.set(row.fbid, row);
+        else chosen.delete(row.fbid);
+        showUnsendError('');
+        syncUnsendChoice();
+      });
+      return el('label', { class: 'check-row pick-row', for: id }, input,
+        el('span', { class: 'check-label pick-name' }, row.label),
+        row.lastAt ? el('span', { class: 'muted small pick-when' }, M.formatAgo(row.lastAt)) : null);
+    }) : [el('p', { class: 'muted small pick-empty' }, all.length ? M.UNSEND_TEXT.noMatch : M.UNSEND_TEXT.noChats)]);
+  }
+  unsendEls.search.closest('.live-log-tools').hidden = all.length === 0;
+  syncUnsendChoice();
+}
+
+function syncUnsendChoice() {
+  const { chosen } = unsendForm;
+  for (const input of unsendEls.list.querySelectorAll('input')) input.checked = chosen.has(input.value);
+  const rows = unsendRows(unsendForm.query);
+  const allChosen = rows.length > 0 && rows.every((row) => chosen.has(row.fbid));
+  unsendEls.all.textContent = allChosen ? 'Clear' : 'Select all';
+  unsendEls.all.disabled = rows.length === 0;
+  unsendEls.start.textContent = chosen.size > 1 ? `Continue with ${chosen.size} chats` : 'Continue';
+}
+
+function renderUnsend() {
+  if (HOST !== 'desktop') return;
+  if (!unsendForm.ctx) buildUnsend();
+  const { unsend } = state;
+  const status = M.unsendStatus(unsend);
+  const run = unsend?.run || null;
+  unsendEls.run.hidden = Boolean(unsend?.available) && !run;
+  unsendEls.status.dataset.state = status.state;
+  if (unsendEls['status-text'].textContent !== status.line) unsendEls['status-text'].textContent = status.line;
+  unsendEls.detail.textContent = status.detail;
+  unsendEls.detail.hidden = !status.detail;
+  unsendEls.stop.hidden = !unsend?.running;
+  unsendEls.stop.disabled = unsend?.stopping === true;
+  unsendEls.show.hidden = !run;
+  const rows = (run?.chats || []).map((chat) => [chat.fbid, chat.label, chat.state, M.unsendChatText(chat, run)]);
+  if (changed('unsend-run', rows)) {
+    rebuild(unsendEls['chats-run'], rows.map(([, label, chatState, text]) => el('li', { class: 'plain-row run-chat', dataset: { state: chatState } },
+      el('span', { class: 'run-chat-name' }, label),
+      el('span', { class: 'muted small run-chat-text' }, text))));
+  }
+  unsendEls.form.hidden = !unsend?.available || unsend.running;
+  if (!unsendEls.form.hidden) {
+    drawUnsendList();
+    unsendForm.ctx.sync();
+  }
+}
+
+unsendEls.search.addEventListener('input', () => { unsendForm.query = unsendEls.search.value; drawUnsendList(); });
+unsendEls.all.addEventListener('click', () => {
+  const rows = unsendRows(unsendForm.query);
+  const { chosen } = unsendForm;
+  if (rows.every((row) => chosen.has(row.fbid))) for (const row of rows) chosen.delete(row.fbid);
+  else for (const row of rows) if (chosen.size < M.UNSEND_MAX_CHATS) chosen.set(row.fbid, row);
+  if (chosen.size === M.UNSEND_MAX_CHATS && rows.length > chosen.size) announce(`The first ${M.UNSEND_MAX_CHATS} chats are selected, the most for one run.`);
+  showUnsendError('');
+  syncUnsendChoice();
+});
+unsendEls.add.addEventListener('click', async () => {
+  unsendEls.add.disabled = true;
+  const answer = await send('unsendOpenChat');
+  unsendEls.add.disabled = false;
+  if (!answer.ok) { showUnsendError(answer.error); return; }
+  if (!unsendRows().some((row) => row.fbid === answer.value.fbid)) unsendForm.added.unshift(answer.value);
+  const row = unsendRows().find((entry) => entry.fbid === answer.value.fbid);
+  unsendForm.chosen.set(row.fbid, row);
+  unsendForm.query = '';
+  unsendEls.search.value = '';
+  showUnsendError('');
+  drawUnsendList();
+  announce(`${row.label} is selected.`);
+});
+unsendEls.show.addEventListener('click', () => go('instagram'));
+unsendEls.stop.addEventListener('click', async () => {
+  unsendEls.stop.disabled = true;
+  const answer = await send('unsendStop');
+  if (answer.ok) state.unsend = answer.value;
+  else announce(answer.error);
+  renderUnsend();
+});
+unsendEls.form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  // A count still being typed counts too.
+  unsendForm.count = unsendEls.what.querySelector('input[type="number"]').value;
+  const { request, error } = M.unsendRequest({ ...unsendForm, chats: [...unsendForm.chosen.values()] });
+  showUnsendError(error);
+  if (!request) return;
+  unsendForm.request = request;
+  const words = M.unsendConfirmation(request);
+  unsendEls['dialog-title'].textContent = words.title;
+  unsendEls['dialog-chats'].textContent = words.chats;
+  unsendEls['dialog-chats'].hidden = !words.chats;
+  unsendEls['dialog-text'].textContent = words.text;
+  unsendEls.confirm.textContent = words.action;
+  unsendEls.confirm.disabled = false;
+  unsendEls.dialog.showModal();
+});
+unsendEls.cancel.addEventListener('click', () => unsendEls.dialog.close());
+unsendEls.dialog.addEventListener('close', () => { if (!unsendEls.form.hidden) unsendEls.start.focus(); });
+unsendEls.confirm.addEventListener('click', async () => {
+  unsendEls.confirm.disabled = true;
+  const answer = await send('unsendStart', { ...unsendForm.request, confirm: 'unsend' });
+  unsendEls.dialog.close();
+  if (!answer.ok) { showUnsendError(answer.error); return; }
+  unsendForm.chosen.clear();
+  state.unsend = answer.value;
+  announce('DM Unsend started.');
+  renderUnsend();
+  focusSectionHeading('unsend');
+});
+
+// --- Mutual Checker (desktop app only) ---
+
+const mutualEls = Object.fromEntries(['intro', 'form', 'username', 'check', 'stop', 'progress', 'progress-text', 'progress-fill', 'error', 'result',
+  'title', 'when', 'own', 'note', 'views', 'search', 'copy', 'download', 'list', 'more'].map((name) => [name, byId(`mutual-${name}`)]));
+const mutualView = { own: true, key: '', lists: null, view: 'notFollowingBack', query: '', shown: M.MUTUAL_PAGE, wasRunning: false };
+
+// Your own comparison comes from Watch's lists, already in the snapshot.
+function ownMutual() {
+  const back = M.followBack(state.snapshot?.people, state.snapshot?.directory);
+  if (!back) return null;
+  const owner = state.snapshot.people.find((person) => person.isOwner);
+  return {
+    own: true,
+    username: owner.username,
+    when: 'From Watch\'s latest read of your lists.',
+    note: back.hiddenText,
+    lists: { notFollowingBack: back.notFollowingBack, notFollowedBack: back.notFollowedBack, mutual: back.mutualRows },
+  };
+}
+
+function shownMutual() {
+  const result = state.mutual?.result;
+  if (!mutualView.own && result && mutualView.lists && mutualView.key === result.key) {
+    return { own: false, username: result.username, when: `Checked ${M.formatAgo(result.at)}.`, note: result.notes.join(' '), lists: mutualView.lists };
+  }
+  return ownMutual();
+}
+
+// The lists of a finished check are fetched once.
+async function loadMutualResult() {
+  const key = state.mutual?.result?.key;
+  if (!key || mutualView.key === key) return;
+  const answer = await send('mutualResult', { key });
+  if (!answer.ok || !answer.value) return;
+  mutualView.key = key;
+  mutualView.lists = answer.value.lists;
+}
+
+function drawMutualList(shown) {
+  const rows = M.mutualRows(shown.lists[mutualView.view], mutualView.query);
+  if (!changed('mutual-list', [shown.own, shown.username, mutualView.view, mutualView.query, mutualView.shown, rows.map((row) => row.id)])) return;
+  const empty = mutualView.query ? M.MUTUAL_TEXT.noMatch : (shown.own ? M.MUTUAL_TEXT.emptyOwn : M.MUTUAL_TEXT.empty)[mutualView.view];
+  rebuild(mutualEls.list, rows.length
+    ? rows.slice(0, mutualView.shown).map((row) => el('li', { class: 'plain-row' }, profileLink(row.username, `mutual:${row.id}`)))
+    : [el('li', { class: 'muted small fold-empty' }, empty)]);
+  const left = rows.length - mutualView.shown;
+  mutualEls.more.hidden = left <= 0;
+  mutualEls.more.textContent = `Show ${Math.min(left, M.MUTUAL_PAGE)} more`;
+  for (const name of ['copy', 'download']) mutualEls[name].disabled = !rows.length;
+}
+
+function renderMutual() {
+  if (HOST !== 'desktop') return;
+  const { mutual } = state;
+  const running = Boolean(mutual?.running);
+  if (mutualView.wasRunning && !running && mutual?.result && !mutual.problem) mutualView.own = false;
+  mutualView.wasRunning = running;
+  mutualEls.intro.textContent = M.MUTUAL_TEXT.intro;
+  mutualEls.check.hidden = running;
+  mutualEls.check.disabled = !mutual?.available;
+  mutualEls.stop.hidden = !running;
+  mutualEls.username.readOnly = running;
+  const progress = M.mutualProgress(mutual?.check);
+  mutualEls.progress.hidden = !running;
+  mutualEls['progress-text'].textContent = progress.text;
+  mutualEls['progress-fill'].style.width = `${Math.round(progress.ratio * 100)}%`;
+  const problem = mutual?.available ? (mutual.problem?.text || '') : M.MUTUAL_TEXT.notAvailable;
+  if (!running && problem) mutualEls.error.textContent = problem;
+  mutualEls.error.hidden = running || !mutualEls.error.textContent;
+
+  if (!mutualView.own && mutual?.result && mutualView.key !== mutual.result.key) {
+    void loadMutualResult().then(() => { if (state.section === 'mutual' && mutualView.key) renderMutual(); });
+  }
+  const shown = shownMutual();
+  mutualEls.result.hidden = running || !shown;
+  if (!shown) {
+    if (!running && mutual?.available && !mutual.problem) mutualEls.intro.textContent = `${M.MUTUAL_TEXT.intro} ${M.MUTUAL_TEXT.ownWaiting}`;
+    return;
+  }
+  mutualEls.title.textContent = shown.own ? `Your account, @${shown.username}` : `@${shown.username}`;
+  mutualEls.when.textContent = shown.when;
+  mutualEls.note.textContent = shown.note;
+  mutualEls.note.hidden = !shown.note;
+  const last = mutual?.result;
+  mutualEls.own.hidden = shown.own && !last;
+  mutualEls.own.textContent = shown.own ? `Show @${last?.username}` : 'Show my account';
+  const counts = M.MUTUAL_VIEWS.map((view) => M.mutualRows(shown.lists[view]).length);
+  if (changed('mutual-views', [shown.own, mutualView.view, counts])) {
+    rebuild(mutualEls.views, M.MUTUAL_VIEWS.map((view, index) => el('button', {
+      type: 'button',
+      class: 'pill',
+      'aria-pressed': String(view === mutualView.view),
+      dataset: { key: `view:${view}` },
+      onclick: () => { mutualView.view = view; mutualView.shown = M.MUTUAL_PAGE; renderMutual(); },
+    }, M.mutualViewLabel(view, shown.own), ' ', el('span', { class: 'pill-count' }, counts[index].toLocaleString('en-US')))));
+  }
+  drawMutualList(shown);
+}
+
+function showMutual(own) {
+  mutualView.own = own;
+  mutualView.shown = M.MUTUAL_PAGE;
+  mutualView.query = '';
+  mutualEls.search.value = '';
+  renderMutual();
+}
+
+mutualEls.form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (state.mutual?.running) return;
+  mutualEls.error.textContent = '';
+  const typed = mutualEls.username.value.trim();
+  const owner = state.snapshot?.people?.find((person) => person.isOwner)?.username;
+  // Your own account needs no check.
+  if (ownMutual() && (!typed || M.cleanUsername(typed).toLowerCase() === owner)) { showMutual(true); return; }
+  const answer = await send('mutualStart', { username: typed });
+  if (answer.ok) {
+    state.mutual = answer.value;
+    mutualView.wasRunning = true;
+  } else {
+    mutualEls.error.textContent = answer.error;
+    announce(answer.error);
+  }
+  renderMutual();
+});
+mutualEls.stop.addEventListener('click', async () => {
+  const answer = await send('mutualStop');
+  announce(answer.ok ? 'Check stopped.' : answer.error);
+  mutualView.wasRunning = false;
+  await refresh();
+});
+mutualEls.own.addEventListener('click', () => showMutual(!mutualView.own));
+mutualEls.search.addEventListener('input', () => {
+  mutualView.query = mutualEls.search.value;
+  mutualView.shown = M.MUTUAL_PAGE;
+  renderMutual();
+});
+mutualEls.more.addEventListener('click', () => { mutualView.shown += M.MUTUAL_PAGE; renderMutual(); });
+mutualEls.copy.addEventListener('click', () => {
+  const rows = M.mutualRows(shownMutual()?.lists[mutualView.view], mutualView.query);
+  // The app gives pages no clipboard permission; copying a selection needs none.
+  const box = el('textarea', { class: 'visually-hidden', 'aria-hidden': 'true', tabindex: '-1' });
+  box.value = rows.map((row) => `@${row.username}`).join('\n');
+  document.body.append(box);
+  box.select();
+  const copied = document.execCommand('copy');
+  box.remove();
+  mutualEls.copy.focus();
+  announce(copied ? `Copied ${M.plural(rows.length, 'username')}.` : 'Copying did not work. Download the list instead.');
+});
+mutualEls.download.addEventListener('click', () => {
+  const shown = shownMutual();
+  if (!shown) return;
+  downloadText(M.mutualCsv(shown.lists, shown.own), M.mutualFileName(shown.username), 'text/csv');
+  announce('All three lists are saved to your downloads.');
+});
+
+setInterval(async () => {
+  if (HOST !== 'desktop' || document.hidden || !['unsend', 'mutual'].includes(state.section)) return;
+  const tool = state.section;
+  if (!state[tool]?.running) return;
+  const answer = await send(tool === 'unsend' ? 'unsendSnapshot' : 'mutualSnapshot');
+  if (!answer.ok || !answer.value) return;
+  state[tool] = answer.value;
+  if (state.section !== tool) return;
+  if (tool === 'unsend') renderUnsend();
+  else renderMutual();
+}, TOOL_TICK_MS);
+
 // --- Setup wizard ---
 
 const wizard = {
@@ -1713,14 +2057,14 @@ function renderInstagram(snap) {
   const popped = igPopped();
   ig.away.hidden = !popped;
   ig.popout.hidden = popped;
-  for (const { button } of ig.nav) button.disabled = popped;
+  for (const { button } of ig.nav) button.disabled = popped || Boolean(state.unsend?.running);
   ig.setup.hidden = snap.meta.setupDone === true;
   const owner = snap.meta.owner;
   let note = '';
   if (!snap.meta.setupDone) {
     note = owner?.username ? `Signed in as @${owner.username}. Go back to setup to continue.`
       : 'Sign in below. Instagram may ask for a code the first time.';
-  }
+  } else if (state.unsend?.running) note = M.UNSEND_TEXT.working;
   if (ig.note.textContent !== note) ig.note.textContent = note;
   reportIgFrame();
 }
@@ -1741,6 +2085,8 @@ function render({ fromHash = false } = {}) {
   else if (section === 'kept') renderKept(snap);
   else if (section === 'log') renderLog(snap);
   else if (section === 'live') renderLive();
+  else if (section === 'unsend') renderUnsend();
+  else if (section === 'mutual') renderMutual();
   else if (section === 'instagram') renderInstagram(snap);
   else if (section === 'settings') renderSettings();
   document.body.classList.toggle('is-instagram', section === 'instagram');

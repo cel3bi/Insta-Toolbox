@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 import {
-  CHANGED_CHANNEL, DASHBOARD_COMMANDS, DESKTOP_PERMISSIONS, MESSAGE_CHANNEL, WATCH_PAGE_URL, buildDashboardSnapshot,
+  CHANGED_CHANNEL, DASHBOARD_COMMANDS, DESKTOP_PERMISSIONS, MESSAGE_CHANNEL, TOOL_DASHBOARD_COMMANDS, WATCH_PAGE_URL, buildDashboardSnapshot,
   createDashboardCommands, createWatchWindow, handleDashboardMessage, isFromWatchPage, isWatchPageUrl, loginItemLabel,
   splitSettingsPatch, trayTemplate, watchLinkTarget,
 } from '../desktop/watch-dashboard.mjs';
@@ -73,7 +73,8 @@ test('every command the dashboard sends is handled by the app', async (t) => {
   assert.deepEqual(Object.keys(commands).sort(), [...DASHBOARD_COMMANDS].sort());
   // Parity with the extension worker for everything the page uses.
   const host = createWatchHost({ chrome: { storage: { local: { get: async () => ({}), set: async () => {}, remove: async () => {} } }, runtime: {} }, fetchImpl: async () => null });
-  const appOnly = new Set(['installUpdate', 'openInstagram', 'instagramFrame', 'instagramPopOut', 'instagramDock', 'instagramNavigate']);
+  const appOnly = new Set(['installUpdate', 'openInstagram', 'instagramFrame', 'instagramPopOut', 'instagramDock', 'instagramNavigate',
+    ...TOOL_DASHBOARD_COMMANDS]);
   for (const name of sent.filter((command) => !appOnly.has(command))) {
     assert.equal(typeof host.commands[name], 'function', `the extension also handles ${name}`);
   }

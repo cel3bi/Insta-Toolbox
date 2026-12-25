@@ -48,6 +48,10 @@ import {
   liveLogFileName, liveLogRows, liveLogText, liveMeters, liveProblems, liveSettingError, liveSettingPatch, liveSourceRows,
   liveStatusLine, liveStatusState, liveSummaryText, liveWarning, mergeLiveSettings, parseUsernames,
 } from '../browser-extension/dashboard-model.js';
+import {
+  MUTUAL_VIEWS, UNSEND_MAX_CHATS, mutualCsv, mutualFileName, mutualProgress, mutualRows, mutualViewLabel, unsendChatText, unsendChats,
+  unsendConfirmation, unsendRequest, unsendStatus,
+} from '../browser-extension/dashboard-model.js';
 
 const MINUTE = 60_000;
 // Local dates, so the tests pass in any time zone. Day 0 is 30 November.
@@ -131,6 +135,7 @@ test('follow-back lists come from your own lists, and wait for both to be read',
   assert.deepEqual(result.notFollowingBack.map((entry) => entry.username), ['idol']);
   assert.deepEqual(result.notFollowedBack.map((entry) => entry.username), ['fan']);
   assert.equal(result.mutualText, '1 mutual follow.');
+  assert.equal(result.mutualRows.length, 1);
   assert.equal(result.hiddenText, '');
   assert.equal(followBack([{ ...me, counts: { followers: 2, following: null } }], directory), null, 'one list is not enough');
   assert.equal(followBack([alex], directory), null);
@@ -504,7 +509,7 @@ function liveSnapshot(overrides = {}) {
 
 test('Live Like Me is a desktop-only section', () => {
   assert.ok(SECTIONS.includes('live'));
-  assert.deepEqual(DESKTOP_SECTIONS, ['live', 'instagram']);
+  assert.deepEqual(DESKTOP_SECTIONS, ['live', 'unsend', 'mutual', 'instagram']);
   assert.equal(sectionFromHash('#live', true, 'desktop'), 'live');
   assert.equal(sectionFromHash('#live', true), 'feed', 'the extension has no Live Like Me section');
   assert.equal(sectionFromHash('#live', false, 'extension'), 'setup');
@@ -639,4 +644,82 @@ test('the Live Like Me section is in the page, hidden until the app shows it, wi
   const page = await readFile(new URL('../browser-extension/dashboard.js', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /extension\/live|planner\.js/, 'the page never imports the planner, so the extension keeps working');
   assert.match(page, /setAttribute\('role', 'switch'\)/, 'Dry run is a switch');
+});
+
+test('DM Unsend: chats to pick, most recent first, with hand-added ones on top', () => {
+  const threads = [
+    { fbid: '11111', users: [{ username: 'old_pal' }], lastAt: 1_000 },
+    { fbid: '22222', users: [{ username: 'new_pal' }, { username: 'kim' }], isGroup: true, lastAt: 9_000 },
+  ];
+  assert.deepEqual(unsendChats(threads).map((chat) => chat.label), ['@new_pal, @kim (group)', '@old_pal']);
+  assert.deepEqual(unsendChats(threads, [{ fbid: '33333', label: 'Trip' }]).map((chat) => chat.fbid), ['33333', '22222', '11111']);
+  assert.deepEqual(unsendChats(threads, [{ fbid: '11111', label: 'Chat 11111' }]).map((chat) => chat.label), ['@old_pal', '@new_pal, @kim (group)'], 'a known chat keeps its name');
+  assert.deepEqual(unsendChats(threads, [], '@KIM').map((chat) => chat.fbid), ['22222']);
+  assert.deepEqual(unsendChats(undefined), []);
+});
+
+test('DM Unsend: the request and what the confirmation says', () => {
+  const pal = { fbid: '11111', label: '@pal', lastAt: 5 };
+  assert.match(unsendRequest({ chats: [] }).error, /at least one chat/);
+  assert.match(unsendRequest({ chats: [pal], what: 'newest', count: '' }).error, /from 1 to 5,000/);
+  assert.match(unsendRequest({ chats: Array.from({ length: UNSEND_MAX_CHATS + 1 }, () => pal) }).error, /up to 50/);
+  const all = unsendRequest({ chats: [pal], what: 'all', count: '10' }).request;
+  assert.deepEqual(all, { chats: [{ fbid: '11111', label: '@pal' }], what: 'all', count: null, reactions: false });
+  assert.deepEqual(unsendConfirmation(all), {
+    title: 'Unsend all your messages in @pal?', chats: '', text: 'This can\'t be undone, and opening a chat marks it as read.', action: 'Unsend',
+  });
+  const newest = unsendRequest({ chats: [pal, { fbid: '22222', label: '@kim' }], what: 'newest', count: '10', reactions: true }).request;
+  const words = unsendConfirmation(newest);
+  assert.equal(words.title, 'Unsend your newest 10 messages in each of 2 chats?');
+  assert.equal(words.chats, '@pal, @kim.');
+  assert.match(words.text, /^Your reactions there are removed too\. This can't be undone/);
+  assert.equal(unsendConfirmation(unsendRequest({ chats: [pal], what: 'oldest', count: 1 }).request).title, 'Unsend your oldest message in @pal?');
+  const reactions = unsendConfirmation(unsendRequest({ chats: [pal], what: 'reactions' }).request);
+  assert.deepEqual([reactions.title, reactions.action], ['Remove your reactions in @pal?', 'Remove reactions']);
+});
+
+test('DM Unsend: progress in words', () => {
+  assert.equal(unsendStatus({ available: false }).state, 'needs-you');
+  assert.equal(unsendStatus({ available: true, run: null }).line, '');
+  const chat = (state, extra = {}) => ({ fbid: '1', label: '@pal', state, removed: 3, reactions: 0, note: '', ...extra });
+  const run = { state: 'running', what: 'all', reactions: false, message: '3 unsent.', problem: '', summary: '3 messages unsent.', chats: [chat('done'), chat('running', { label: '@kim' })] };
+  assert.deepEqual(unsendStatus({ available: true, running: true, run }), { state: 'running', line: 'Working on @kim (2 of 2)', detail: '3 unsent.' });
+  assert.equal(unsendStatus({ available: true, running: true, stopping: true, run }).detail, 'Stopping after the current message.');
+  assert.equal(unsendStatus({ available: true, running: false, run: { ...run, state: 'done' } }).line, 'Finished. 3 messages unsent.');
+  assert.deepEqual(unsendStatus({ available: true, running: false, run: { ...run, state: 'problem', problem: 'Instagram blocked this for now.' } }),
+    { state: 'needs-you', line: 'Stopped early. 3 messages unsent.', detail: 'Instagram blocked this for now.' });
+  assert.equal(unsendChatText(chat('done'), run), '3 unsent');
+  assert.equal(unsendChatText(chat('waiting'), run), 'Waiting');
+  assert.equal(unsendChatText(chat('problem', { note: 'The chat did not finish loading.' }), run), '3 unsent. The chat did not finish loading.');
+  assert.equal(unsendChatText(chat('done', { reactions: 1 }), { ...run, reactions: true }), '3 unsent, 1 reaction');
+  assert.equal(unsendChatText(chat('done', { reactions: 2 }), { ...run, what: 'reactions', reactions: true }), '2 reactions');
+});
+
+test('Mutual Checker: labels, search, progress and the CSV', () => {
+  assert.deepEqual(MUTUAL_VIEWS.map((view) => mutualViewLabel(view, true)), ['Don\'t follow you back', 'You don\'t follow back', 'Mutual']);
+  assert.deepEqual(MUTUAL_VIEWS.map((view) => mutualViewLabel(view)), ['Don\'t follow back', 'Not followed back', 'Mutual']);
+  const lists = { notFollowingBack: [{ id: '1', username: 'idol' }], notFollowedBack: [{ id: '2', username: 'fan.one' }, { id: '4', username: 'bad name,"=1' }], mutual: [{ id: '3', username: 'pal' }] };
+  assert.deepEqual(mutualRows(lists.notFollowedBack, '@FAN').map((row) => row.id), ['2']);
+  assert.equal(mutualCsv(lists), 'relation,username,profile\r\n"Don\'t follow back",idol,https://www.instagram.com/idol/\r\n"Not followed back",fan.one,https://www.instagram.com/fan.one/\r\n"Mutual",pal,https://www.instagram.com/pal/\r\n');
+  assert.equal(mutualFileName('@some.one', new Date(2026, 11, 25, 9).getTime()), 'insta-toolbox-mutual-some.one-2026-12-25.csv');
+  const check = { username: 'pal', list: '', pass: 1, waitingUntil: 0, found: { followers: 0, following: 0 }, total: { followers: null, following: null } };
+  assert.equal(mutualProgress(null).text, '');
+  assert.equal(mutualProgress(check).text, 'Opening @pal.');
+  const reading = { ...check, list: 'followers', found: { followers: 325, following: 0 }, total: { followers: 1_406, following: 219 } };
+  assert.deepEqual(mutualProgress(reading), { text: 'Reading followers: 325 of 1,406.', ratio: 0.2 });
+  assert.match(mutualProgress({ ...reading, pass: 2 }).text, /Reading again for accounts Instagram left out/);
+  assert.match(mutualProgress({ ...reading, waitingUntil: 600_000 }, 0).text, /Carries on in 10 min/);
+});
+
+test('DM Unsend and the Mutual Checker are in the page, hidden outside the app', async () => {
+  const html = await readFile(new URL('../browser-extension/dashboard.html', import.meta.url), 'utf8');
+  for (const [name, label] of [['unsend', 'DM Unsend'], ['mutual', 'Mutual Checker']]) {
+    assert.match(html, new RegExp(`id="tab-${name}" data-section="${name}" aria-controls="panel-${name}"[^>]*hidden>${label}<`));
+    assert.match(html, new RegExp(`<section class="panel" id="panel-${name}" role="tabpanel" aria-labelledby="tab-${name}" hidden>`));
+    assert.equal(sectionFromHash(`#${name}`, true, 'desktop'), name);
+    assert.equal(sectionFromHash(`#${name}`, true), 'feed');
+  }
+  const page = await readFile(new URL('../browser-extension/dashboard.js', import.meta.url), 'utf8');
+  assert.match(page, /send\('unsendStart', \{ \.\.\.unsendForm\.request, confirm: 'unsend' \}\)/, 'only the confirmation starts a run');
+  assert.equal((page.match(/'unsendStart'/g) || []).length, 1);
 });

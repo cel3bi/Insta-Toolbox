@@ -31,6 +31,8 @@
         <button type="button" role="tab" class="tab" id="tab-kept" data-section="kept" aria-controls="panel-kept" aria-selected="false" tabindex="-1">Kept</button>
         <button type="button" role="tab" class="tab" id="tab-log" data-section="log" aria-controls="panel-log" aria-selected="false" tabindex="-1">Log</button>
         <button type="button" role="tab" class="tab" id="tab-live" data-section="live" aria-controls="panel-live" aria-selected="false" tabindex="-1" hidden>Live Like Me</button>
+        <button type="button" role="tab" class="tab" id="tab-unsend" data-section="unsend" aria-controls="panel-unsend" aria-selected="false" tabindex="-1" hidden>DM Unsend</button>
+        <button type="button" role="tab" class="tab" id="tab-mutual" data-section="mutual" aria-controls="panel-mutual" aria-selected="false" tabindex="-1" hidden>Mutual Checker</button>
         <button type="button" role="tab" class="tab" id="tab-instagram" data-section="instagram" aria-controls="panel-instagram" aria-selected="false" tabindex="-1" hidden>Instagram</button>
         <button type="button" role="tab" class="tab" id="tab-settings" data-section="settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
       </div>
@@ -158,6 +160,90 @@
       <div class="settings live-settings" id="live-body"></div>
     </section>
 
+    <section class="panel" id="panel-unsend" role="tabpanel" aria-labelledby="tab-unsend" hidden>
+      <div class="panel-head">
+        <h2 class="panel-title" tabindex="-1">DM Unsend</h2>
+      </div>
+      <p class="muted live-intro" id="unsend-intro"></p>
+      <section class="settings-block live-run" id="unsend-run" aria-labelledby="unsend-run-title" hidden>
+        <h3 class="visually-hidden" id="unsend-run-title">Progress</h3>
+        <div class="live-run-head">
+          <p class="live-status" id="unsend-status" data-state="stopped"><span class="status-dot" aria-hidden="true"></span><span id="unsend-status-text"></span></p>
+          <div class="button-row live-actions">
+            <button type="button" class="btn" id="unsend-show">Show Instagram</button>
+            <button type="button" class="btn danger" id="unsend-stop">Stop</button>
+          </div>
+        </div>
+        <p class="muted small" id="unsend-detail"></p>
+        <ul class="plain-list run-chats" id="unsend-chats-run" aria-label="Chats in this run"></ul>
+      </section>
+      <form class="settings" id="unsend-form" novalidate>
+        <section class="settings-block" aria-labelledby="unsend-chats-title">
+          <h3 id="unsend-chats-title">1. Pick chats</h3>
+          <div class="live-log-tools">
+            <div class="field">
+              <label class="field-label visually-hidden" for="unsend-search">Search chats</label>
+              <input type="search" class="input" id="unsend-search" placeholder="Search chats" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="button" class="btn" id="unsend-all">Select all</button>
+          </div>
+          <div class="pick-list" id="unsend-list" role="group" aria-labelledby="unsend-chats-title"></div>
+          <button type="button" class="btn" id="unsend-add">Add the chat open in the Instagram tab</button>
+        </section>
+        <section class="settings-block" aria-labelledby="unsend-what-title">
+          <h3 id="unsend-what-title">2. Choose what to remove</h3>
+          <div id="unsend-what"></div>
+        </section>
+        <div class="tool-go">
+          <button type="submit" class="btn primary" id="unsend-start">Continue</button>
+          <p class="error-text" id="unsend-error" hidden></p>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" id="panel-mutual" role="tabpanel" aria-labelledby="tab-mutual" hidden>
+      <div class="panel-head">
+        <h2 class="panel-title" tabindex="-1">Mutual Checker</h2>
+      </div>
+      <p class="muted live-intro" id="mutual-intro"></p>
+      <form class="tool-ask" id="mutual-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="mutual-username">Username or profile link</label>
+          <input type="text" class="input" id="mutual-username" placeholder="@username" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <button type="submit" class="btn primary" id="mutual-check">Check</button>
+        <button type="button" class="btn" id="mutual-stop" hidden>Stop</button>
+      </form>
+      <div class="mutual-progress" id="mutual-progress" hidden>
+        <p id="mutual-progress-text"></p>
+        <span class="meter-track" aria-hidden="true"><span class="meter-fill" id="mutual-progress-fill"></span></span>
+      </div>
+      <p class="error-text" id="mutual-error" hidden></p>
+      <section class="mutual-result" id="mutual-result" aria-labelledby="mutual-title" hidden>
+        <div class="mutual-head">
+          <div>
+            <h3 id="mutual-title"></h3>
+            <p class="muted small" id="mutual-when"></p>
+          </div>
+          <button type="button" class="btn" id="mutual-own" hidden>Show my account</button>
+        </div>
+        <p class="note note-warn" id="mutual-note" hidden></p>
+        <div class="filters" id="mutual-views" role="group" aria-label="Show accounts"></div>
+        <div class="live-log-tools">
+          <div class="field">
+            <label class="field-label visually-hidden" for="mutual-search">Search this list</label>
+            <input type="search" class="input" id="mutual-search" placeholder="Search this list" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="button-row">
+            <button type="button" class="btn" id="mutual-copy">Copy list</button>
+            <button type="button" class="btn" id="mutual-download">Download CSV</button>
+          </div>
+        </div>
+        <ul class="plain-list mutual-list" id="mutual-list"></ul>
+        <button type="button" class="btn" id="mutual-more" hidden></button>
+      </section>
+    </section>
+
     <section class="panel panel-instagram" id="panel-instagram" role="tabpanel" aria-labelledby="tab-instagram" hidden>
       <h2 class="panel-title visually-hidden" tabindex="-1">Instagram</h2>
       <div class="ig-bar">
@@ -199,6 +285,15 @@
     <div class="dialog-actions">
       <button type="button" class="btn" id="uncap-cancel">Keep the limit</button>
       <button type="button" class="btn primary" id="uncap-confirm">Lift the limit</button>
+    </div>
+  </dialog>
+  <dialog class="dialog" id="unsend-dialog" aria-labelledby="unsend-dialog-title" aria-describedby="unsend-dialog-text">
+    <h2 id="unsend-dialog-title"></h2>
+    <p id="unsend-dialog-chats"></p>
+    <p id="unsend-dialog-text"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="unsend-cancel">Cancel</button>
+      <button type="button" class="btn danger" id="unsend-confirm">Unsend</button>
     </div>
   </dialog>
 </body>

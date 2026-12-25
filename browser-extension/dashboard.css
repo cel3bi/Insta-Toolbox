@@ -798,6 +798,7 @@ main:focus { outline: none; }
 .dialog::backdrop { background: var(--backdrop); }
 .dialog h2 { font-size: 19px; line-height: 24px; margin-bottom: var(--space-3); }
 .dialog p { color: var(--text-muted); }
+.dialog p + p { margin-top: var(--space-2); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
 
 /* --- Wide screens: the header stays in view --- */
@@ -1077,3 +1078,44 @@ body.is-instagram main { max-width: none; padding: 0; }
   .meter-track { border: 1px solid CanvasText; }
   .meter-fill, .live-status .status-dot { background: Highlight; }
 }
+
+/* --- DM Unsend and Mutual Checker (desktop app) --- */
+
+.pick-list {
+  max-height: 292px;
+  margin-bottom: var(--space-3);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.pick-row { padding: 0 var(--space-4); }
+.pick-row + .pick-row { border-top: 1px solid var(--line); }
+.pick-row:hover { background: var(--surface-sunken); }
+.pick-row:has(input:checked) { background: var(--accent-soft); }
+.pick-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pick-when { flex: none; }
+.pick-empty { padding: var(--space-4); }
+
+#unsend-what .field-group > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#unsend-what .field-check { margin-bottom: 0; }
+.tool-go { display: grid; justify-items: start; gap: var(--space-2); }
+
+.run-chat { justify-content: space-between; min-height: 40px; }
+.run-chat:last-child { border-bottom: 0; }
+.run-chat-name { font-weight: 600; overflow-wrap: anywhere; }
+.run-chat-text { font-variant-numeric: tabular-nums; }
+.run-chat[data-state="waiting"] .run-chat-name,
+.run-chat[data-state="skipped"] .run-chat-name { color: var(--text-muted); font-weight: 400; }
+.run-chat[data-state="problem"] .run-chat-text { color: var(--warning); }
+
+.tool-ask { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2); max-width: 760px; margin-bottom: var(--space-4); }
+.tool-ask > .field { flex: 1 1 260px; max-width: 420px; margin: 0; }
+
+.mutual-progress { display: grid; gap: var(--space-2); max-width: 520px; margin-bottom: var(--space-4); font-variant-numeric: tabular-nums; }
+.mutual-result { max-width: 760px; margin-top: var(--space-6); }
+.mutual-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.mutual-result > .note { margin-bottom: var(--space-4); }
+.pill-count { margin-left: var(--space-1); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pill[aria-pressed="true"] .pill-count { color: inherit; }
+.mutual-list { border-top: 1px solid var(--line); }
+#mutual-more { margin-top: var(--space-4); }
